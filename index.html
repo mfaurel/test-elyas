@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Futur — Explorer les métiers qui me ressemblent</title>
+  <style>
+    /*
+      DESIGN SYSTEM — Mon Futur
+      ─────────────────────────
+      Ground:  #0F0D1C  — violet-indigo dark, like an ink well, not a void
+      Text:    #EDE6D3  — warm cream; aged scientific paper projected on a wall
+      Accent:  #1ED89C  — bioluminescent scientific green; cool, precise, alive
+      Amber:   #F0A83E  — pollen, amber fossils, starlight; warmth & human stories
+      Violet:  #7B6FE8  — intellectual depth; mathematics, space, logic
+
+      TYPOGRAPHIC RISK: Georgia (serif) for all display headings.
+      Rationale: French students read serif-heavy textbooks their whole lives.
+      Placing Georgia large against this dark violet ground creates deliberate
+      tension — the weight of accumulated knowledge meeting the thrill of what
+      comes next. No orientation site uses this pairing.
+
+      Body: system-ui
+      Data/labels: monospace (code terminal, NSI vernacular)
+    */
+
+    :root {
+      --ground:         #0F0D1C;
+      --ground-raised:  #1A1730;
+      --ground-card:    rgba(26, 23, 48, 0.72);
+      --ground-glass:   rgba(15, 13, 28, 0.84);
+      --text:           #EDE6D3;
+      --text-muted:     rgba(237, 230, 211, 0.52);
+      --text-faint:     rgba(237, 230, 211, 0.25);
+      --accent:         #1ED89C;
+      --accent-dim:     rgba(30, 216, 156, 0.11);
+      --accent-warm:    #F0A83E;
+      --accent-violet:  #7B6FE8;
+      --accent-danger:  #E8614C;
+
+      --grad-hero:      radial-gradient(ellipse 140% 90% at 50% 35%, #1B1632 0%, #0F0D1C 68%);
+      --grad-accent:    linear-gradient(95deg, #1ED89C 0%, #7B6FE8 100%);
+
+      --glass-border:   rgba(237, 230, 211, 0.08);
+      --glass-blur:     blur(20px);
+
+      --font-display: Georgia, 'Times New Roman', Times, serif;
+      --font-body:    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono:    'Courier New', Courier, monospace;
+
+      --hero-size: clamp(2.6rem, 7.5vw, 5rem);
+      --xl:   clamp(1.45rem, 3.2vw, 2.1rem);
+      --lg:   1.15rem;
+      --base: 1rem;
+      --sm:   0.875rem;
+      --xs:   0.72rem;
+
+      --r-card: 14px;
+      --r-btn:  9px;
+      --r-pill: 100px;
+
+      --ease-out:    cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--ground);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: var(--base);
+      line-height: 1.62;
+      overflow-x: hidden;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ── NAVIGATION ── */
+    #nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--ground-glass);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-inner {
+      max-width: 1160px; margin: 0 auto;
+      padding: 0.875rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1rem; font-style: italic; font-weight: bold;
+      text-decoration: none;
+      background: var(--grad-accent);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.01em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none;
+      font-size: var(--xs); letter-spacing: 0.08em; text-transform: uppercase;
+      font-family: var(--font-mono);
+      transition: color 150ms;
+    }
+    .nav-links a:hover { color: var(--text); }
+    @media (max-width: 500px) { .nav-links { display: none; } }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.8rem 1.75rem;
+      border-radius: var(--r-btn);
+      font-size: var(--sm); font-weight: 700;
+      cursor: pointer; border: none; text-decoration: none;
+      font-family: var(--font-body);
+      transition: transform 150ms var(--ease-spring), box-shadow 150ms;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .btn:disabled { opacity: 0.25; pointer-events: none; }
+
+    .btn-primary {
+      background: var(--accent); color: #0A0818;
+      box-shadow: 0 4px 22px rgba(30,216,156,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 8px 38px rgba(30,216,156,0.48); }
+
+    .btn-ghost {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--glass-border);
+    }
+    .btn-ghost:hover { background: rgba(237,230,211,0.05); }
+
+    .btn-reset {
+      background: transparent; color: var(--accent-danger);
+      border: 1px solid rgba(232,97,76,0.28);
+      font-size: var(--xs); padding: 0.52rem 1rem;
+      font-family: var(--font-mono); letter-spacing: 0.06em;
+    }
+    .btn-reset:hover { background: rgba(232,97,76,0.07); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100svh;
+      display: grid; place-items: center; text-align: center;
+      padding: 5rem 1.5rem;
+      background: var(--grad-hero);
+      position: relative; overflow: hidden;
+    }
+    #hero-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .hero-content {
+      position: relative; z-index: 1; max-width: 800px;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--accent);
+      letter-spacing: 0.24em; text-transform: uppercase;
+      margin-bottom: 1.75rem;
+      opacity: 0;
+      animation: riseIn 0.7s var(--ease-out) 0.15s forwards;
+    }
+    #hero h1 {
+      font-family: var(--font-display);
+      font-size: var(--hero-size);
+      font-weight: bold;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 1.75rem;
+      opacity: 0;
+      animation: riseIn 0.85s var(--ease-out) 0.3s forwards;
+    }
+    #hero h1 em {
+      font-style: italic;
+      color: var(--text-muted);
+    }
+    #hero h1 .accent-word {
+      color: var(--accent);
+      font-style: normal;
+    }
+    .hero-sub {
+      font-size: var(--lg);
+      color: var(--text-muted);
+      max-width: 520px; margin: 0 auto 2.25rem;
+      line-height: 1.78;
+      opacity: 0;
+      animation: riseIn 0.85s var(--ease-out) 0.48s forwards;
+    }
+    .hero-cta {
+      opacity: 0;
+      animation: riseIn 0.8s var(--ease-out) 0.65s forwards;
+    }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── DIVIDER ── */
+    .divider { height: 1px; background: var(--glass-border); }
+
+    /* ── SECTION ANATOMY ── */
+    .section-wrap {
+      max-width: 1160px; margin: 0 auto;
+      padding: 6rem 1.5rem;
+    }
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--accent);
+      letter-spacing: 0.24em; text-transform: uppercase;
+      display: block; margin-bottom: 0.75rem;
+    }
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: var(--xl);
+      font-weight: bold; letter-spacing: -0.01em;
+      line-height: 1.18; margin-bottom: 1rem;
+    }
+    .section-sub {
+      font-size: var(--sm); color: var(--text-muted);
+      line-height: 1.72; max-width: 540px;
+    }
+
+    /* ── QUIZ ── */
+    .quiz-header { margin-bottom: 2.5rem; }
+
+    #passion-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.875rem;
+      margin-bottom: 2.25rem;
+    }
+    @media (max-width: 880px) { #passion-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 560px) { #passion-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .passion-card {
+      background: var(--ground-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r-card);
+      padding: 1.35rem 0.9rem;
+      cursor: pointer; user-select: none;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.55rem; text-align: center;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      transition:
+        transform 270ms var(--ease-spring),
+        box-shadow 270ms,
+        border-color 190ms,
+        background 190ms;
+      position: relative;
+      transform: scale(0.35); opacity: 0;
+      min-height: 106px; justify-content: center;
+    }
+    .passion-card[data-span="2"] { grid-column: span 2; }
+    @media (max-width: 560px) { .passion-card[data-span="2"] { grid-column: span 1; } }
+
+    .passion-card.animate {
+      animation: bloom 460ms var(--ease-spring) forwards;
+    }
+    @keyframes bloom {
+      from { transform: scale(0.35); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    .passion-card:hover {
+      transform: scale(1.03) translateY(-3px);
+      box-shadow: 0 10px 32px rgba(30,216,156,0.11);
+    }
+    .passion-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 26px rgba(30,216,156,0.2);
+    }
+    .card-icon { font-size: 2.1rem; line-height: 1; }
+    .card-label {
+      font-size: 0.78rem; font-weight: 600;
+      color: var(--text); line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+    .check-badge {
+      position: absolute; top: 0.6rem; right: 0.6rem;
+      width: 19px; height: 19px;
+      background: var(--accent); color: #0A0818;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 0.58rem; font-weight: 900;
+      opacity: 0; transform: scale(0);
+      transition: opacity 150ms, transform 150ms var(--ease-spring);
+    }
+    .passion-card.selected .check-badge { opacity: 1; transform: scale(1); }
+
+    .quiz-footer { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    #selected-count {
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--accent); font-weight: 600; min-width: 160px;
+    }
+
+    /* ── RESULTS ── */
+    #results[hidden] { display: none; }
+
+    .results-header { margin-bottom: 2.25rem; }
+    #results-count {
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--text-muted);
+      margin-top: 0.5rem; display: block;
+    }
+
+    #career-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .career-card {
+      background: var(--ground-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r-card);
+      padding: 1.35rem;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      display: flex; flex-direction: column; gap: 0.875rem;
+      transition: transform 250ms var(--ease-spring), box-shadow 250ms;
+      opacity: 0; transform: translateY(16px);
+    }
+    .career-card.visible {
+      animation: slideUp 360ms var(--ease-out) forwards;
+    }
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .career-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 44px rgba(30,216,156,0.09);
+    }
+
+    .career-header { display: flex; align-items: flex-start; gap: 0.875rem; }
+    .career-icon { font-size: 1.8rem; line-height: 1; flex-shrink: 0; }
+    .career-name { font-size: 1rem; font-weight: 700; line-height: 1.3; }
+    .career-score {
+      font-family: var(--font-mono);
+      font-size: 0.65rem; color: var(--accent); font-weight: 700; margin-top: 2px;
+    }
+    .career-tagline {
+      font-size: var(--sm); color: var(--text-muted); line-height: 1.65; flex: 1;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.62rem; font-weight: 600;
+      padding: 0.18rem 0.52rem;
+      border-radius: var(--r-pill);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .tag-svt   { background: rgba(30,216,156,0.13);  color: #1ED89C; border: 1px solid rgba(30,216,156,0.22); }
+    .tag-math  { background: rgba(123,111,232,0.13); color: #9C94FF; border: 1px solid rgba(123,111,232,0.22); }
+    .tag-nsi   { background: rgba(240,168,62,0.13);  color: #F0A83E; border: 1px solid rgba(240,168,62,0.22); }
+
+    /* ── MATIERES ── */
+    #matieres { background: rgba(0,0,0,0.2); }
+    #matieres-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+      margin-top: 2.5rem;
+    }
+    @media (max-width: 680px) { #matieres-grid { grid-template-columns: 1fr; } }
+
+    .matiere-card {
+      border-radius: var(--r-card);
+      padding: 1.85rem 1.5rem;
+      position: relative; overflow: hidden;
+      opacity: 0; transform: translateY(26px);
+      transition: opacity 0.52s var(--ease-out), transform 0.52s var(--ease-out);
+    }
+    .matiere-card.in-view { opacity: 1; transform: translateY(0); }
+
+    .matiere-card--svt  { background: linear-gradient(145deg, #0B2012, #163820); border: 1px solid rgba(30,216,156,0.18); }
+    .matiere-card--math { background: linear-gradient(145deg, #100E28, #1C194E); border: 1px solid rgba(123,111,232,0.18); }
+    .matiere-card--nsi  { background: linear-gradient(145deg, #1C1007, #2E1E07); border: 1px solid rgba(240,168,62,0.18); }
+
+    .matiere-orb {
+      position: absolute; border-radius: 50%;
+      pointer-events: none; filter: blur(65px); opacity: 0.12;
+      width: 200px; height: 200px; bottom: -55px; right: -55px;
+    }
+    .matiere-card--svt  .matiere-orb { background: #1ED89C; }
+    .matiere-card--math .matiere-orb { background: #7B6FE8; }
+    .matiere-card--nsi  .matiere-orb { background: #F0A83E; }
+
+    .matiere-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase;
+      display: block; margin-bottom: 0.5rem;
+    }
+    .matiere-card--svt  .matiere-label { color: #1ED89C; }
+    .matiere-card--math .matiere-label { color: #9C94FF; }
+    .matiere-card--nsi  .matiere-label { color: #F0A83E; }
+
+    .matiere-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem; font-weight: bold;
+      letter-spacing: -0.01em; line-height: 1.15;
+      margin-bottom: 0.35rem;
+    }
+    .matiere-tagline {
+      font-size: var(--sm); color: var(--text-muted);
+      margin-bottom: 1.2rem; line-height: 1.55;
+      font-style: italic;
+    }
+    .matiere-list { list-style: none; display: flex; flex-direction: column; gap: 0.44rem; }
+    .matiere-list li {
+      font-size: var(--sm); color: var(--text-muted);
+      display: flex; align-items: baseline; gap: 0.5rem;
+    }
+    .matiere-list li::before { content: '→'; font-size: 0.62rem; flex-shrink: 0; }
+    .matiere-card--svt  .matiere-list li::before { color: #1ED89C; }
+    .matiere-card--math .matiere-list li::before { color: #9C94FF; }
+    .matiere-card--nsi  .matiere-list li::before { color: #F0A83E; }
+
+    /* ── MODAL ── */
+    #modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(8,7,18,0.9);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: grid; place-items: center;
+      padding: 1.5rem;
+      opacity: 0; transition: opacity 260ms;
+    }
+    #modal-overlay.open { opacity: 1; }
+    #modal-overlay[hidden] { display: none !important; }
+
+    #modal-box {
+      background: var(--ground-raised);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem 2rem 2.5rem;
+      max-width: 620px; width: 100%;
+      max-height: 90svh; overflow-y: auto;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.72);
+      transform: scale(0.93) translateY(18px);
+      transition: transform 300ms var(--ease-spring);
+      position: relative;
+      scrollbar-width: thin;
+      scrollbar-color: var(--glass-border) transparent;
+    }
+    #modal-overlay.open #modal-box { transform: scale(1) translateY(0); }
+
+    .modal-close-btn {
+      position: absolute; top: 1rem; right: 1rem;
+      background: rgba(237,230,211,0.05); border: 1px solid var(--glass-border);
+      border-radius: 50%; width: 34px; height: 34px;
+      cursor: pointer; color: var(--text);
+      display: grid; place-items: center;
+      font-size: 0.85rem; transition: background 150ms;
+    }
+    .modal-close-btn:hover { background: rgba(237,230,211,0.12); }
+
+    .modal-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; padding-right: 2.5rem; }
+    .modal-icon-lg { font-size: 2.1rem; line-height: 1; flex-shrink: 0; }
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem; font-weight: bold;
+      letter-spacing: -0.01em; line-height: 1.2;
+    }
+    .modal-body-text {
+      font-size: var(--sm); color: var(--text-muted); line-height: 1.78; margin-bottom: 1.25rem;
+    }
+    .modal-section { margin-top: 1.25rem; }
+    .modal-sec-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem; color: var(--accent);
+      letter-spacing: 0.24em; text-transform: uppercase;
+      display: block; margin-bottom: 0.6rem;
+    }
+    .modal-sec-text { font-size: var(--sm); color: var(--text-muted); line-height: 1.72; }
+    .modal-path { display: flex; flex-direction: column; gap: 0.44rem; }
+    .modal-path-item {
+      background: rgba(237,230,211,0.04); border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      border-left: 2px solid var(--accent);
+      font-size: var(--sm); color: var(--text-muted); line-height: 1.5;
+    }
+    .modal-salary {
+      font-family: var(--font-mono);
+      font-size: 1.15rem; color: var(--accent-warm); font-weight: 700;
+    }
+    .modal-testimonial {
+      background: rgba(240,168,62,0.05);
+      border: 1px solid rgba(240,168,62,0.14);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      font-style: italic; font-size: var(--sm);
+      color: var(--text-muted); line-height: 1.78;
+    }
+    .modal-testimonial cite {
+      display: block; margin-top: 0.6rem;
+      font-style: normal; font-weight: 700;
+      color: var(--accent-warm); font-size: 0.66rem; letter-spacing: 0.04em;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2.5rem 1.5rem; text-align: center;
+      border-top: 1px solid var(--glass-border);
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--text-faint);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    footer .footer-accent { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav" role="navigation" aria-label="Navigation principale">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo">Mon Futur</a>
+      <ul class="nav-links">
+        <li><a href="#quiz">Explorer</a></li>
+        <li><a href="#matieres">Matières</a></li>
+      </ul>
+      <button class="btn btn-reset" id="btn-reset">↺ recommencer</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" aria-label="Accueil">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <p class="hero-eyebrow">SVT · Mathématiques · NSI · Orientation</p>
+      <h1>
+        <em>Et si tu choisissais</em><br>
+        ton futur<br>
+        <em>à partir de ce que tu</em><br>
+        <span class="accent-word">aimes vraiment ?</span>
+      </h1>
+      <p class="hero-sub">
+        Pas de test de personnalité. Pas de cases à cocher.<br>
+        Choisis tes passions — découvre les métiers qui te ressemblent,
+        et comment tes matières t'y préparent déjà.
+      </p>
+      <div class="hero-cta">
+        <a href="#quiz" class="btn btn-primary">Commencer l'exploration &nbsp;→</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- QUIZ -->
+  <section id="quiz" aria-label="Explorateur de passions">
+    <div class="section-wrap">
+      <div class="quiz-header">
+        <span class="section-eyebrow">Étape 1 sur 2</span>
+        <h2 class="section-heading">Qu'est-ce qui t'anime vraiment ?</h2>
+        <p class="section-sub">Clique sur tout ce qui te parle. Plusieurs choix possibles — il n'y a pas de bonne réponse.</p>
+      </div>
+      <div id="passion-grid" role="group" aria-label="Sélection de passions"></div>
+      <div class="quiz-footer">
+        <button class="btn btn-primary" id="btn-results" disabled aria-disabled="true" onclick="showResults()">
+          Voir mes résultats &nbsp;→
+        </button>
+        <span id="selected-count" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- RESULTS -->
+  <section id="results" hidden aria-label="Résultats">
+    <div class="section-wrap">
+      <div class="results-header">
+        <span class="section-eyebrow">Étape 2 sur 2</span>
+        <h2 class="section-heading">Tes pistes d'avenir</h2>
+        <span id="results-count" aria-live="polite"></span>
+      </div>
+      <div id="career-grid" role="list"></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- MATIERES -->
+  <section id="matieres" aria-label="Tes matières et leurs débouchés">
+    <div class="section-wrap">
+      <span class="section-eyebrow">Tes super-pouvoirs</span>
+      <h2 class="section-heading">SVT, Maths, NSI —<br>pourquoi elles comptent</h2>
+      <p class="section-sub">Ces trois matières ouvrent des portes que tu ne soupçonnes peut-être pas encore.</p>
+      <div id="matieres-grid" role="list"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Fait pour un lycéen curieux de Seconde &nbsp;·&nbsp; <span class="footer-accent">Mon Futur</span> &nbsp;·&nbsp; 2026</p>
+  </footer>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title-id">
+    <div id="modal-box"></div>
+  </div>
+
+  <script>
+    const PASSIONS = [
+      { id: 'nature',        label: 'La nature & les animaux',            icon: '🌿', span: 2 },
+      { id: 'univers',       label: "L'univers & les étoiles",            icon: '🔭', span: 1 },
+      { id: 'sante',         label: 'La santé & le corps humain',         icon: '🫀', span: 1 },
+      { id: 'code',          label: 'Le code & la programmation',         icon: '💻', span: 2 },
+      { id: 'maths',         label: 'Les maths & les puzzles',            icon: '∑',  span: 2 },
+      { id: 'environnement', label: "L'environnement & l'écologie",       icon: '🌍', span: 1 },
+      { id: 'tech',          label: 'Les jeux vidéo & la tech',           icon: '🎮', span: 1 },
+      { id: 'recherche',     label: 'La recherche & les découvertes',     icon: '🔬', span: 1 },
+      { id: 'robots',        label: "Les robots & l'automatisation",      icon: '🤖', span: 1 },
+      { id: 'donnees',       label: 'Les données & les statistiques',     icon: '📊', span: 1 },
+      { id: 'aider',         label: 'Aider les autres',                   icon: '🤝', span: 1 },
+      { id: 'apps',          label: 'Créer des applications & sites',     icon: '📱', span: 1 },
+    ];
+
+    const CAREERS = [
+      {
+        id: 'data-scientist', title: 'Data Scientist', icon: '📈',
+        tagline: "Donner du sens aux données pour prédire l'avenir",
+        description: "Tu analyses des millions de données pour trouver des patterns invisibles à l'œil nu. Chaque jour, tu construis des modèles statistiques qui aident une entreprise à prendre de meilleures décisions — prévoir les ventes, détecter des fraudes, comprendre des comportements.",
+        passions: ['donnees', 'maths', 'code', 'recherche'],
+        subjects: ['Maths', 'NSI'],
+        subjectLink: "Les probabilités et statistiques en Maths te donnent les fondations. En NSI, les algorithmes de tri et de traitement de données sont exactement ce que tu utiliseras au quotidien.",
+        path: ['Lycée : Maths, NSI — option Maths expertes recommandée', "Post-bac : Licence Maths/Info ou BUT Informatique (3 ans)", "Bac+5 : Master Statistique, Master Data Science, ou école d'ingénieur"],
+        salary: '42 000 – 75 000 €/an',
+        testimonial: { text: "Je passais mes mercredis sur des datasets Kaggle à 16 ans, je savais pas que c'était déjà mon métier. Aujourd'hui je prédi les tendances de streaming pour une startup à Lyon.", author: 'Leïla, 26 ans — Data Scientist dans une startup lyonnaise' },
+      },
+      {
+        id: 'ingenieur-ia', title: 'Ingénieur·e en IA / Machine Learning', icon: '🧠',
+        tagline: 'Construire les cerveaux artificiels de demain',
+        description: "Tu conçois les algorithmes qui permettent à une machine d'apprendre. Entraîner un modèle de reconnaissance d'image, améliorer un système de recommandation, créer un agent conversationnel — c'est toi qui construis l'infrastructure de l'intelligence artificielle.",
+        passions: ['code', 'donnees', 'maths', 'tech'],
+        subjects: ['Maths', 'NSI'],
+        subjectLink: "L'algèbre linéaire et les fonctions en Maths sont au cœur du deep learning. En NSI, la logique des algorithmes et la complexité te préparent à optimiser des modèles.",
+        path: ["Lycée : Maths, NSI, Physique-Chimie recommandée", "Post-bac : CPGE MP/PSI + école d'ingénieur, ou Licence Informatique", "Bac+5 : Master IA, MVA (ENS Paris-Saclay), ou Master ML"],
+        salary: '50 000 – 95 000 €/an',
+        testimonial: { text: "J'ai commencé à coder des petits réseaux de neurones sur Python en Terminale. Personne ne comprenait vraiment ce que je faisais — maintenant je travaille sur des LLMs dans un labo de recherche parisien.", author: 'Axel, 28 ans — ML Engineer dans un labo de recherche' },
+      },
+      {
+        id: 'dev-logiciel', title: 'Développeur·se logiciel', icon: '⌨️',
+        tagline: "Transformer des idées en produits que des millions utilisent",
+        description: "Tu écris le code qui fait tourner applications, sites web, jeux et outils. Tu travailles en équipe, tu résous des problèmes complexes, tu livres des fonctionnalités. Le développeur logiciel est le bâtisseur du monde numérique.",
+        passions: ['code', 'apps', 'tech'],
+        subjects: ['NSI'],
+        subjectLink: "NSI te donne directement la logique de programmation, les structures de données et la culture des algorithmes. C'est exactement ce que tu utiliseras dès le premier jour de ton stage.",
+        path: ['Lycée : NSI, Maths', "Post-bac : BUT Informatique (3 ans, alternance possible), Licence Info", "Bac+3/5 : Licence Pro, Master MIAGE, ou école d'ingénieur"],
+        salary: '38 000 – 70 000 €/an',
+        testimonial: { text: "J'avais pas bac+5, j'avais un portfolio de projets GitHub. Mon premier CDI à 22 ans, décroché grâce à un projet de site communautaire que j'avais codé pendant le lycée.", author: 'Noah, 24 ans — Développeur fullstack dans une agence nantaise' },
+      },
+      {
+        id: 'chercheur-bio', title: 'Chercheur·se en biologie', icon: '🧬',
+        tagline: "Repousser les frontières de ce qu'on sait sur le vivant",
+        description: "Dans un laboratoire ou sur le terrain, tu conçois des expériences pour comprendre le fonctionnement du vivant. Génétique, immunologie, microbiologie, neurobiologie — chaque domaine recèle des questions non résolues que tu pourrais être le premier à élucider.",
+        passions: ['nature', 'recherche', 'sante', 'environnement'],
+        subjects: ['SVT'],
+        subjectLink: "La SVT en lycée est littéralement l'introduction à ton futur métier. Génétique, évolution, physiologie — tu travailles déjà sur les mêmes concepts, juste à un niveau plus fondamental.",
+        path: ['Lycée : SVT, Maths, Physique-Chimie recommandée', 'Post-bac : Licence Sciences de la Vie (3 ans)', "Bac+5 : Master Biologie Cellulaire / Génétique + Doctorat si recherche fondamentale"],
+        salary: '28 000 – 65 000 €/an',
+        testimonial: { text: "Je voulais comprendre comment une cellule décide de devenir neurone plutôt que muscle. Dix ans plus tard je dirige une équipe qui cartographie l'épigénome humain à l'INSERM.", author: "Fatou, 34 ans — Chercheuse en épigénétique à l'INSERM" },
+      },
+      {
+        id: 'medecin', title: 'Médecin / Interne', icon: '🩺',
+        tagline: 'Au cœur du vivant, au contact direct des gens',
+        description: "Tu diagnostiques, traites et accompagnes des patients. Généraliste ou spécialiste, en ville ou à l'hôpital, la médecine demande autant de rigueur scientifique que d'intelligence émotionnelle. C'est un des rares métiers où la science rencontre l'humain chaque jour.",
+        passions: ['sante', 'aider', 'recherche'],
+        subjects: ['SVT', 'Maths'],
+        subjectLink: "La SVT t'apporte les fondations de la physiologie et de l'anatomie. Les Maths — souvent négligées — sont cruciales pour interpréter des examens biologiques et des études cliniques.",
+        path: ['Lycée : SVT, Maths — nécessaires pour le PASS', 'PASS (Parcours Accès Santé Spécifique) ou L.AS : 1 an très sélectif', 'DFASM 1-3 + Internat (3 à 6 ans selon spécialité)'],
+        salary: "25 000 €/an (interne) → 80 000 – 150 000 €/an (spécialiste)",
+        testimonial: { text: "Les gens me demandent si c'est long. Oui. Mais chaque phase était passionnante. L'internat de cardiologie à Bordeaux était les trois années les plus intenses et belles de ma vie.", author: 'Sarah, 30 ans — Interne en cardiologie, CHU de Bordeaux' },
+      },
+      {
+        id: 'ingenieur-robotique', title: 'Ingénieur·e en robotique', icon: '🦾',
+        tagline: 'Donner un corps et un cerveau aux machines',
+        description: "Tu conçois des systèmes mécatroniques — la fusion de mécanique, électronique et informatique. Robots chirurgicaux, bras industriels, drones autonomes : tu résous des problèmes d'une complexité magnifique où physique et code se rejoignent.",
+        passions: ['robots', 'code', 'maths', 'tech'],
+        subjects: ['Maths', 'NSI'],
+        subjectLink: "Les maths (géométrie, matrices, trigonométrie) commandent les mouvements d'un robot. NSI t'apprend à programmer les systèmes embarqués qui le font fonctionner en temps réel.",
+        path: ["Lycée : Maths, NSI, Physique-Chimie, option SI (Sciences de l'Ingénieur)", 'Post-bac : CPGE MPSI/PSI, ou BUT GEII', "Bac+5 : École d'ingénieur (ENSTA, Centrale, INSA) spé robotique"],
+        salary: '40 000 – 80 000 €/an',
+        testimonial: { text: "Mon premier robot, je l'avais construit avec des LEGO Mindstorms et un Raspberry Pi à 15 ans. Aujourd'hui je programme des bras chirurgicaux. Le principe n'a pas changé : capteurs, calcul, actionneurs.", author: 'Théo, 27 ans — Ingénieur robotique chez une medtech toulousaine' },
+      },
+      {
+        id: 'ecologue', title: 'Écologue / Environnementaliste', icon: '🌱',
+        tagline: 'Comprendre et protéger les écosystèmes à grande échelle',
+        description: "Tu étudies les relations entre les êtres vivants et leur environnement pour guider des décisions politiques ou industrielles. Inventaires d'espèces, études d'impact, modélisation climatique — tu es le traducteur entre la science du vivant et les enjeux du monde réel.",
+        passions: ['nature', 'environnement', 'recherche', 'donnees'],
+        subjects: ['SVT'],
+        subjectLink: "L'écologie, la biodiversité et les cycles biogéochimiques — tout ce que tu vois en SVT. La différence, c'est que dans ce métier tu vas sur le terrain pour collecter ces données toi-même.",
+        path: ['Lycée : SVT, Maths', 'Post-bac : Licence Sciences de la Vie, Géographie, ou Environnement', 'Bac+5 : Master Écologie, Master Biodiversité et Gestion des Écosystèmes'],
+        salary: '28 000 – 50 000 €/an',
+        testimonial: { text: "Mon bureau c'est une forêt en Bretagne un jour, un bureau à Paris le lendemain pour présenter mes résultats à la Commission européenne. Peu de métiers offrent ça.", author: 'Camille, 29 ans — Écologue consultante pour des collectivités' },
+      },
+      {
+        id: 'biostatisticien', title: 'Biostatisticien·ne', icon: '📉',
+        tagline: 'Transformer les données médicales en décisions qui sauvent des vies',
+        description: "Tu analyses les résultats d'essais cliniques, d'études épidémiologiques, de cohortes de patients. Ton travail détermine si un médicament est efficace, si une intervention médicale vaut le risque. Tu es à l'intersection de la biologie, des maths et de l'informatique statistique.",
+        passions: ['donnees', 'sante', 'maths', 'recherche'],
+        subjects: ['SVT', 'Maths', 'NSI'],
+        subjectLink: "Rare métier qui utilise vraiment les trois : SVT pour comprendre les données biologiques, Maths pour les modèles statistiques, NSI pour le traitement computationnel avec R ou Python.",
+        path: ['Lycée : SVT, Maths, NSI — combinaison idéale', 'Post-bac : Licence Maths-Bio, Maths Appliquées, ou Biologie', 'Bac+5 : Master Biostatistiques, Master Santé Publique spé stats'],
+        salary: '38 000 – 65 000 €/an',
+        testimonial: { text: "Mon analyse a contribué à valider un traitement contre le myélome multiple. C'est abstrait comme travail jusqu'au jour où tu rencontres un patient en rémission.", author: 'Mehdi, 31 ans — Biostatisticien dans un CRO pharmaceutique' },
+      },
+      {
+        id: 'bioinformaticien', title: 'Ingénieur·e en bioinformatique', icon: '🧪',
+        tagline: 'Le code au service du génome et du vivant',
+        description: "Tu utilises des algorithmes et des bases de données pour analyser des séquences d'ADN, de protéines, d'ARN. Séquençage haut débit, assemblage de génomes, recherche de biomarqueurs — tu traduis la langue des molécules en données exploitables.",
+        passions: ['code', 'nature', 'donnees', 'sante'],
+        subjects: ['SVT', 'NSI', 'Maths'],
+        subjectLink: "Tu es la personne qui comprend à la fois le TP de PCR en SVT ET l'algorithme de tri en NSI. La bioinformatique est née exactement de cette intersection.",
+        path: ['Lycée : SVT, NSI, Maths — trio parfait', 'Post-bac : Licence Bioinformatique, ou double licence Bio + Info', 'Bac+5 : Master Bioinformatique (Paris, Strasbourg, Bordeaux, Lyon)'],
+        salary: '38 000 – 70 000 €/an',
+        testimonial: { text: "Je suis devenue bioinformaticienne parce qu'aucun biologiste de mon labo ne savait coder et qu'aucun informaticien ne comprenait nos données génomiques. J'étais la seule à parler les deux langues.", author: "Aïcha, 27 ans — Ingénieure bioinformatique à l'Institut Pasteur" },
+      },
+      {
+        id: 'veterinaire', title: 'Vétérinaire', icon: '🐾',
+        tagline: 'Soigner tous les vivants, pas seulement les humains',
+        description: "Clinique pour animaux de compagnie, élevage, faune sauvage, ou industrie agroalimentaire — la médecine vétérinaire est extrêmement diverse. Tu diagnostiques, opères, prescris, et tu es souvent le premier maillon de la prévention des zoonoses.",
+        passions: ['nature', 'sante', 'aider'],
+        subjects: ['SVT'],
+        subjectLink: "La SVT est ta matière principale — anatomie comparée, physiologie, microbiologie, tout y est. C'est une des voies où la passion pour la biologie du lycée se traduit le plus directement.",
+        path: ['Lycée : SVT, Maths, Physique-Chimie — concours très sélectif', 'BCPST (prépa bio) : 2 ans', 'École Nationale Vétérinaire : 5 ans (Maisons-Alfort, Lyon, Nantes, Toulouse)'],
+        salary: "30 000 – 60 000 €/an (libéral jusqu'à 90 000 €)",
+        testimonial: { text: "Je faisais des soins à des tortues, des lapins et des chats toute la semaine. Le vendredi, je faisais une césarienne sur une vache. Chaque journée est une surprise.", author: 'Julie, 28 ans — Vétérinaire à Rennes (mixte ville et campagne)' },
+      },
+      {
+        id: 'cybersecurite', title: 'Ingénieur·e en cybersécurité', icon: '🛡️',
+        tagline: 'Protéger les systèmes contre les attaques invisibles',
+        description: "Tu anticipes, détectes et réponds aux cyberattaques. Pentesting, audit de code, réponse à incidents, sécurisation d'architectures cloud — tu joues à un jeu de chasse permanent entre attaquants et défenseurs, où les règles changent tous les jours.",
+        passions: ['code', 'tech', 'apps', 'donnees'],
+        subjects: ['NSI', 'Maths'],
+        subjectLink: "En NSI, le chapitre sur les réseaux et les protocoles est le cœur de ton futur métier. La cryptographie — que tu verras en Maths — est l'outil de base de toute la sécurité informatique.",
+        path: ['Lycée : NSI, Maths', "Post-bac : BUT Informatique, Licence Informatique", "Bac+5 : Master Cybersécurité, ou école d'ingénieur (EPITA, ENSIMAG)"],
+        salary: '42 000 – 85 000 €/an',
+        testimonial: { text: "J'ai découvert la cybersécurité en analysant les paquets réseau de mon Wi-Fi à 14 ans. Ce goût pour « comment ça marche vraiment » ne m'a jamais quitté.", author: 'Baptiste, 25 ans — Consultant en sécurité offensive à Paris' },
+      },
+      {
+        id: 'game-designer', title: 'Game Designer / Développeur·se de jeux', icon: '🎮',
+        tagline: 'Créer des mondes entiers et les règles qui les gouvernent',
+        description: "Tu conçois les mécaniques, les niveaux, les systèmes d'un jeu vidéo. Sur un petit studio indépendant tu touches à tout — narration, code, équilibrage. Dans les deux cas, tu construis des expériences que des millions de personnes vivent.",
+        passions: ['tech', 'code', 'apps', 'recherche'],
+        subjects: ['NSI', 'Maths'],
+        subjectLink: "Les Maths donnent accès à la géométrie 3D, la physique des moteurs de jeu, et l'optimisation des algorithmes de rendu. NSI t'apprend à penser en structures de données — exactement comment un niveau de jeu est représenté en mémoire.",
+        path: ['Lycée : NSI, Maths', "Post-bac : Bachelor Game Design (ISART, Supinfogame, Rubika), ou Licence Informatique", "Bac+3/5 : Spécialisation selon profil (game programming, level design, VFX)"],
+        salary: "28 000 – 55 000 €/an (indépendant : très variable)",
+        testimonial: { text: "Mon premier vrai jeu était un Breakout en JavaScript codé en Seconde pour un devoir de NSI. J'ai continué à le modifier pendant un an. C'est là que j'ai compris que je voulais faire ça toute ma vie.", author: 'Ines, 23 ans — Game developer indépendante à Montpellier' },
+      },
+    ];
+
+    const MATIERES = [
+      { id: 'svt',   label: 'SVT',   name: 'Sciences de la Vie et de la Terre', theme: 'svt',  tagline: 'Le vivant comme laboratoire permanent.',      careers: ['Chercheur·e en biologie','Médecin / Interne','Écologue','Vétérinaire','Biostatisticien·ne'] },
+      { id: 'maths', label: 'Maths', name: 'Mathématiques',                      theme: 'math', tagline: 'Le langage universel de la rigueur.',           careers: ['Data Scientist','Ingénieur·e en IA','Biostatisticien·ne','Ingénieur·e en robotique','Médecin / Interne'] },
+      { id: 'nsi',   label: 'NSI',   name: 'Numérique et Sciences Informatiques',theme: 'nsi',  tagline: "L'informatique comme pensée structurée.",       careers: ['Développeur·se logiciel','Ingénieur·e en IA','Bioinformaticien·ne','Game Designer','Ingénieur·e en cybersécurité'] },
+    ];
+
+    // ── STATE ──
+    var selectedPassions = new Set();
+    var passionGrid    = document.getElementById('passion-grid');
+    var btnResults     = document.getElementById('btn-results');
+    var btnReset       = document.getElementById('btn-reset');
+    var resultsSection = document.getElementById('results');
+    var careerGrid     = document.getElementById('career-grid');
+    var selectedCount  = document.getElementById('selected-count');
+    var resultsCount   = document.getElementById('results-count');
+    var matieresGrid   = document.getElementById('matieres-grid');
+    var modalOverlay   = document.getElementById('modal-overlay');
+    var modalBox       = document.getElementById('modal-box');
+
+    function init() {
+      buildPassionGrid();
+      buildMatieresGrid();
+      triggerPassionAnimations();
+      initScrollAnimations();
+      initHeroCanvas();
+      btnReset.addEventListener('click', resetQuiz);
+      modalOverlay.addEventListener('click', function(e) { if (e.target === modalOverlay) closeModal(); });
+      document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !modalOverlay.hasAttribute('hidden')) closeModal(); });
+    }
+
+    function buildPassionGrid() {
+      PASSIONS.forEach(function(p, i) {
+        var card = document.createElement('div');
+        card.className = 'passion-card';
+        card.dataset.id = p.id;
+        if (p.span === 2) card.dataset.span = '2';
+        card.setAttribute('role', 'checkbox');
+        card.setAttribute('aria-checked', 'false');
+        card.setAttribute('tabindex', '0');
+        card.style.animationDelay = (i * 58) + 'ms';
+        card.innerHTML = '<span class="card-icon" aria-hidden="true">' + p.icon + '</span><span class="card-label">' + p.label + '</span><span class="check-badge" aria-hidden="true">✓</span>';
+        card.addEventListener('click', function() { togglePassion(card, p.id); });
+        card.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePassion(card, p.id); } });
+        passionGrid.appendChild(card);
+      });
+    }
+
+    function triggerPassionAnimations() {
+      var obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            passionGrid.querySelectorAll('.passion-card').forEach(function(c, i) { setTimeout(function() { c.classList.add('animate'); }, i * 58); });
+            obs.disconnect();
+          }
+        });
+      }, { threshold: 0.08 });
+      obs.observe(passionGrid);
+    }
+
+    function togglePassion(card, id) {
+      if (selectedPassions.has(id)) { selectedPassions.delete(id); card.classList.remove('selected'); card.setAttribute('aria-checked', 'false'); }
+      else { selectedPassions.add(id); card.classList.add('selected'); card.setAttribute('aria-checked', 'true'); }
+      var n = selectedPassions.size;
+      btnResults.disabled = n === 0;
+      btnResults.setAttribute('aria-disabled', n === 0 ? 'true' : 'false');
+      selectedCount.textContent = n > 0 ? n + ' passion' + (n > 1 ? 's' : '') + ' sélectionnée' + (n > 1 ? 's' : '') : '';
+    }
+
+    function computeResults() {
+      var sel = Array.from(selectedPassions);
+      return CAREERS.map(function(c) { var score = c.passions.filter(function(p) { return sel.indexOf(p) !== -1; }).length; return Object.assign({}, c, { score: score }); })
+        .filter(function(c) { return c.score > 0; }).sort(function(a, b) { return b.score - a.score; });
+    }
+
+    function showResults() {
+      var results = computeResults();
+      careerGrid.innerHTML = '';
+      if (results.length === 0) {
+        careerGrid.innerHTML = '<p style="color:var(--text-muted);font-size:var(--sm);grid-column:1/-1;text-align:center;padding:3rem 0;">Aucun résultat — essaie d\'autres passions&nbsp;!</p>';
+      } else {
+        var n = results.length;
+        resultsCount.textContent = n + ' métier' + (n > 1 ? 's correspondent' : ' correspond') + ' à tes passions.';
+        results.forEach(function(career, i) { var card = buildCareerCard(career); careerGrid.appendChild(card); setTimeout(function() { card.classList.add('visible'); }, i * 75); });
+      }
+      resultsSection.removeAttribute('hidden');
+      setTimeout(function() { resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+    }
+
+    function buildCareerCard(career) {
+      var card = document.createElement('div');
+      card.className = 'career-card'; card.setAttribute('role', 'listitem');
+      var tags = career.subjects.map(function(s) { var cls = s === 'SVT' ? 'tag-svt' : s === 'Maths' ? 'tag-math' : 'tag-nsi'; return '<span class="tag ' + cls + '">' + s + '</span>'; }).join('');
+      card.innerHTML = '<div class="career-header"><span class="career-icon">' + career.icon + '</span><div><div class="career-name">' + career.title + '</div><div class="career-score">↑ ' + career.score + ' passion' + (career.score > 1 ? 's' : '') + ' en commun</div></div></div><p class="career-tagline">' + career.tagline + '</p><div class="tag-row">' + tags + '</div><button class="btn btn-ghost" style="align-self:flex-start;font-size:var(--xs);padding:0.52rem 1.1rem;letter-spacing:0.04em;">En savoir plus →</button>';
+      card.querySelector('button').addEventListener('click', function() { openModal(career.id); });
+      return card;
+    }
+
+    function resetQuiz() {
+      selectedPassions.clear();
+      document.querySelectorAll('.passion-card.selected').forEach(function(c) { c.classList.remove('selected'); c.setAttribute('aria-checked', 'false'); });
+      btnResults.disabled = true; btnResults.setAttribute('aria-disabled', 'true');
+      selectedCount.textContent = '';
+      resultsSection.setAttribute('hidden', '');
+      document.getElementById('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openModal(id) {
+      var c = CAREERS.find(function(x) { return x.id === id; });
+      if (!c) return;
+      var tags = c.subjects.map(function(s) { var cls = s === 'SVT' ? 'tag-svt' : s === 'Maths' ? 'tag-math' : 'tag-nsi'; return '<span class="tag ' + cls + '">' + s + '</span>'; }).join('');
+      var path = c.path.map(function(step) { return '<div class="modal-path-item">' + step + '</div>'; }).join('');
+      modalBox.innerHTML = '<button class="modal-close-btn" id="modal-close-btn" aria-label="Fermer">✕</button><div class="modal-header"><span class="modal-icon-lg">' + c.icon + '</span><h2 class="modal-title" id="modal-title-id">' + c.title + '</h2></div><div class="tag-row" style="margin-bottom:1rem;">' + tags + '</div><p class="modal-body-text">' + c.description + '</p><div class="modal-section"><span class="modal-sec-label">Pourquoi tes matières t\'y préparent</span><p class="modal-sec-text">' + c.subjectLink + '</p></div><div class="modal-section"><span class="modal-sec-label">Ton parcours</span><div class="modal-path">' + path + '</div></div><div class="modal-section"><span class="modal-sec-label">Salaire indicatif</span><div class="modal-salary">' + c.salary + '</div></div><div class="modal-section"><span class="modal-sec-label">Témoignage</span><blockquote class="modal-testimonial">' + c.testimonial.text + '<cite>' + c.testimonial.author + '</cite></blockquote></div>';
+      modalOverlay.removeAttribute('hidden');
+      requestAnimationFrame(function() { modalOverlay.classList.add('open'); });
+      document.body.style.overflow = 'hidden';
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-close-btn').focus();
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('open');
+      setTimeout(function() { modalOverlay.setAttribute('hidden', ''); document.body.style.overflow = ''; }, 280);
+    }
+
+    function buildMatieresGrid() {
+      MATIERES.forEach(function(m, i) {
+        var card = document.createElement('div');
+        card.className = 'matiere-card matiere-card--' + m.theme; card.setAttribute('role', 'listitem');
+        card.style.transitionDelay = (i * 110) + 'ms';
+        var items = m.careers.map(function(c) { return '<li>' + c + '</li>'; }).join('');
+        card.innerHTML = '<div class="matiere-orb" aria-hidden="true"></div><span class="matiere-label">' + m.label + '</span><h3 class="matiere-title">' + m.name + '</h3><p class="matiere-tagline">' + m.tagline + '</p><ul class="matiere-list">' + items + '</ul>';
+        matieresGrid.appendChild(card);
+      });
+    }
+
+    function initScrollAnimations() {
+      var obs = new IntersectionObserver(function(entries) { entries.forEach(function(entry) { if (entry.isIntersecting) { entry.target.classList.add('in-view'); obs.unobserve(entry.target); } }); }, { threshold: 0.1 });
+      document.querySelectorAll('.matiere-card').forEach(function(el) { obs.observe(el); });
+    }
+
+    function initHeroCanvas() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var canvas = document.getElementById('hero-canvas');
+      var ctx = canvas.getContext('2d');
+      var w, h, orbs = [];
+      function resize() { w = canvas.width = canvas.offsetWidth; h = canvas.height = canvas.offsetHeight; }
+      window.addEventListener('resize', resize); resize();
+      var COLORS = ['#1ED89C','#7B6FE8','#3ECFCF','#F0A83E','#1ED89C','#7B6FE8','#9C94FF','#1ED89C'];
+      for (var i = 0; i < 8; i++) {
+        orbs.push({ x: ((i * 137 + 50) % 100) / 100 * w, y: ((i * 89 + 30) % 100) / 100 * h, r: 85 + (i * 41 % 140), color: COLORS[i % COLORS.length], vx: ((i % 5) - 2) * 0.22 + 0.08, vy: ((i % 3) - 1) * 0.18 + 0.06, opacity: 0.055 + (i * 0.009) });
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        orbs.forEach(function(o) {
+          var a = Math.round(o.opacity * 255).toString(16).padStart(2, '0');
+          var g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+          g.addColorStop(0, o.color + a); g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
+          o.x += o.vx; o.y += o.vy;
+          if (o.x < -o.r) o.x = w + o.r; if (o.x > w + o.r) o.x = -o.r;
+          if (o.y < -o.r) o.y = h + o.r; if (o.y > h + o.r) o.y = -o.r;
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
