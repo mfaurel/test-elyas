@@ -367,6 +367,74 @@
     .tag-math  { background: rgba(123,111,232,0.13); color: #9C94FF; border: 1px solid rgba(123,111,232,0.22); }
     .tag-nsi   { background: rgba(240,168,62,0.13);  color: #F0A83E; border: 1px solid rgba(240,168,62,0.22); }
 
+    /* ── STEP 2 — ENVIRONNEMENT ── */
+    #step2[hidden] { display: none; }
+
+    #env-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.875rem;
+      margin-bottom: 2.25rem;
+    }
+    @media (max-width: 700px) { #env-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .env-card {
+      background: var(--ground-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r-card);
+      padding: 1.35rem 0.9rem;
+      cursor: pointer; user-select: none;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.55rem; text-align: center;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      transition:
+        transform 270ms var(--ease-spring),
+        box-shadow 270ms,
+        border-color 190ms,
+        background 190ms;
+      position: relative;
+      min-height: 106px; justify-content: center;
+    }
+    .env-card:hover {
+      transform: scale(1.03) translateY(-3px);
+      box-shadow: 0 10px 32px rgba(30,216,156,0.11);
+    }
+    .env-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 26px rgba(30,216,156,0.2);
+    }
+    .env-icon { font-size: 2.1rem; line-height: 1; }
+    .env-label {
+      font-size: 0.78rem; font-weight: 600;
+      color: var(--text); line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+    .env-check {
+      position: absolute; top: 0.6rem; right: 0.6rem;
+      width: 19px; height: 19px;
+      background: var(--accent); color: #0A0818;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 0.58rem; font-weight: 900;
+      opacity: 0; transform: scale(0);
+      transition: opacity 150ms, transform 150ms var(--ease-spring);
+    }
+    .env-card.selected .env-check { opacity: 1; transform: scale(1); }
+
+    .env-match-badge {
+      font-family: var(--font-mono);
+      font-size: 0.58rem; font-weight: 700;
+      color: var(--accent-warm);
+      background: rgba(240,168,62,0.09);
+      border: 1px solid rgba(240,168,62,0.22);
+      border-radius: var(--r-pill);
+      padding: 0.2rem 0.55rem;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      display: inline-block;
+    }
+
     /* ── MATIERES ── */
     #matieres { background: rgba(0,0,0,0.2); }
     #matieres-grid {
@@ -530,6 +598,7 @@
       <ul class="nav-links">
         <li><a href="#quiz">Explorer</a></li>
         <li><a href="#matieres">Matières</a></li>
+        <li><a href="jeux.html">Jeux vidéo</a></li>
       </ul>
       <button class="btn btn-reset" id="btn-reset">↺ recommencer</button>
     </div>
@@ -551,8 +620,9 @@
         Choisis tes passions — découvre les métiers qui te ressemblent,
         et comment tes matières t'y préparent déjà.
       </p>
-      <div class="hero-cta">
+      <div class="hero-cta" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
         <a href="#quiz" class="btn btn-primary">Commencer l'exploration &nbsp;→</a>
+        <a href="jeux.html" class="btn btn-ghost">🎮 &nbsp;Quel jeu vidéo me ressemble ?</a>
       </div>
     </div>
   </section>
@@ -563,16 +633,34 @@
   <section id="quiz" aria-label="Explorateur de passions">
     <div class="section-wrap">
       <div class="quiz-header">
-        <span class="section-eyebrow">Étape 1 sur 2</span>
+        <span class="section-eyebrow">Étape 1 sur 3</span>
         <h2 class="section-heading">Qu'est-ce qui t'anime vraiment ?</h2>
         <p class="section-sub">Clique sur tout ce qui te parle. Plusieurs choix possibles — il n'y a pas de bonne réponse.</p>
       </div>
       <div id="passion-grid" role="group" aria-label="Sélection de passions"></div>
       <div class="quiz-footer">
-        <button class="btn btn-primary" id="btn-results" disabled aria-disabled="true" onclick="showResults()">
+        <button class="btn btn-primary" id="btn-results" disabled aria-disabled="true" onclick="showStep2()">
           Voir mes résultats &nbsp;→
         </button>
         <span id="selected-count" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- STEP 2: ENVIRONNEMENT -->
+  <section id="step2" hidden aria-label="Environnement de travail">
+    <div class="section-wrap">
+      <div class="quiz-header">
+        <span class="section-eyebrow">Étape 2 sur 3</span>
+        <h2 class="section-heading">Dans quel environnement tu te vois travailler ?</h2>
+        <p class="section-sub">Sélectionne un ou plusieurs cadres — ça affine l'ordre de tes pistes. Tu peux aussi passer.</p>
+      </div>
+      <div id="env-grid" role="group" aria-label="Sélection d'environnement de travail"></div>
+      <div class="quiz-footer">
+        <button class="btn btn-primary" onclick="showResultsFromStep2()">Voir mes pistes &nbsp;→</button>
+        <button class="btn btn-ghost" onclick="showResultsFromStep2(true)" style="font-size:var(--xs);padding:0.52rem 1.1rem;">Passer cette étape</button>
       </div>
     </div>
   </section>
@@ -583,11 +671,14 @@
   <section id="results" hidden aria-label="Résultats">
     <div class="section-wrap">
       <div class="results-header">
-        <span class="section-eyebrow">Étape 2 sur 2</span>
+        <span class="section-eyebrow">Étape 3 sur 3</span>
         <h2 class="section-heading">Tes pistes d'avenir</h2>
         <span id="results-count" aria-live="polite"></span>
       </div>
       <div id="career-grid" role="list"></div>
+      <div style="text-align:center;margin-top:3rem;padding-top:2.25rem;border-top:1px solid var(--glass-border);">
+        <a href="jeux.html" class="btn btn-ghost">🎮 &nbsp;Découvrir quel jeu vidéo te ressemble →</a>
+      </div>
     </div>
   </section>
 
@@ -635,6 +726,7 @@
         tagline: "Donner du sens aux données pour prédire l'avenir",
         description: "Tu analyses des millions de données pour trouver des patterns invisibles à l'œil nu. Chaque jour, tu construis des modèles statistiques qui aident une entreprise à prendre de meilleures décisions — prévoir les ventes, détecter des fraudes, comprendre des comportements.",
         passions: ['donnees', 'maths', 'code', 'recherche'],
+        environments: ['bureau', 'ordi'],
         subjects: ['Maths', 'NSI'],
         subjectLink: "Les probabilités et statistiques en Maths te donnent les fondations. En NSI, les algorithmes de tri et de traitement de données sont exactement ce que tu utiliseras au quotidien.",
         path: ['Lycée : Maths, NSI — option Maths expertes recommandée', "Post-bac : Licence Maths/Info ou BUT Informatique (3 ans)", "Bac+5 : Master Statistique, Master Data Science, ou école d'ingénieur"],
@@ -646,6 +738,7 @@
         tagline: 'Construire les cerveaux artificiels de demain',
         description: "Tu conçois les algorithmes qui permettent à une machine d'apprendre. Entraîner un modèle de reconnaissance d'image, améliorer un système de recommandation, créer un agent conversationnel — c'est toi qui construis l'infrastructure de l'intelligence artificielle.",
         passions: ['code', 'donnees', 'maths', 'tech'],
+        environments: ['bureau', 'ordi'],
         subjects: ['Maths', 'NSI'],
         subjectLink: "L'algèbre linéaire et les fonctions en Maths sont au cœur du deep learning. En NSI, la logique des algorithmes et la complexité te préparent à optimiser des modèles.",
         path: ["Lycée : Maths, NSI, Physique-Chimie recommandée", "Post-bac : CPGE MP/PSI + école d'ingénieur, ou Licence Informatique", "Bac+5 : Master IA, MVA (ENS Paris-Saclay), ou Master ML"],
@@ -657,6 +750,7 @@
         tagline: "Transformer des idées en produits que des millions utilisent",
         description: "Tu écris le code qui fait tourner applications, sites web, jeux et outils. Tu travailles en équipe, tu résous des problèmes complexes, tu livres des fonctionnalités. Le développeur logiciel est le bâtisseur du monde numérique.",
         passions: ['code', 'apps', 'tech'],
+        environments: ['bureau', 'ordi'],
         subjects: ['NSI'],
         subjectLink: "NSI te donne directement la logique de programmation, les structures de données et la culture des algorithmes. C'est exactement ce que tu utiliseras dès le premier jour de ton stage.",
         path: ['Lycée : NSI, Maths', "Post-bac : BUT Informatique (3 ans, alternance possible), Licence Info", "Bac+3/5 : Licence Pro, Master MIAGE, ou école d'ingénieur"],
@@ -668,6 +762,7 @@
         tagline: "Repousser les frontières de ce qu'on sait sur le vivant",
         description: "Dans un laboratoire ou sur le terrain, tu conçois des expériences pour comprendre le fonctionnement du vivant. Génétique, immunologie, microbiologie, neurobiologie — chaque domaine recèle des questions non résolues que tu pourrais être le premier à élucider.",
         passions: ['nature', 'recherche', 'sante', 'environnement'],
+        environments: ['labo', 'terrain'],
         subjects: ['SVT'],
         subjectLink: "La SVT en lycée est littéralement l'introduction à ton futur métier. Génétique, évolution, physiologie — tu travailles déjà sur les mêmes concepts, juste à un niveau plus fondamental.",
         path: ['Lycée : SVT, Maths, Physique-Chimie recommandée', 'Post-bac : Licence Sciences de la Vie (3 ans)', "Bac+5 : Master Biologie Cellulaire / Génétique + Doctorat si recherche fondamentale"],
@@ -679,6 +774,7 @@
         tagline: 'Au cœur du vivant, au contact direct des gens',
         description: "Tu diagnostiques, traites et accompagnes des patients. Généraliste ou spécialiste, en ville ou à l'hôpital, la médecine demande autant de rigueur scientifique que d'intelligence émotionnelle. C'est un des rares métiers où la science rencontre l'humain chaque jour.",
         passions: ['sante', 'aider', 'recherche'],
+        environments: ['bureau', 'terrain'],
         subjects: ['SVT', 'Maths'],
         subjectLink: "La SVT t'apporte les fondations de la physiologie et de l'anatomie. Les Maths — souvent négligées — sont cruciales pour interpréter des examens biologiques et des études cliniques.",
         path: ['Lycée : SVT, Maths — nécessaires pour le PASS', 'PASS (Parcours Accès Santé Spécifique) ou L.AS : 1 an très sélectif', 'DFASM 1-3 + Internat (3 à 6 ans selon spécialité)'],
@@ -690,6 +786,7 @@
         tagline: 'Donner un corps et un cerveau aux machines',
         description: "Tu conçois des systèmes mécatroniques — la fusion de mécanique, électronique et informatique. Robots chirurgicaux, bras industriels, drones autonomes : tu résous des problèmes d'une complexité magnifique où physique et code se rejoignent.",
         passions: ['robots', 'code', 'maths', 'tech'],
+        environments: ['labo', 'bureau'],
         subjects: ['Maths', 'NSI'],
         subjectLink: "Les maths (géométrie, matrices, trigonométrie) commandent les mouvements d'un robot. NSI t'apprend à programmer les systèmes embarqués qui le font fonctionner en temps réel.",
         path: ["Lycée : Maths, NSI, Physique-Chimie, option SI (Sciences de l'Ingénieur)", 'Post-bac : CPGE MPSI/PSI, ou BUT GEII', "Bac+5 : École d'ingénieur (ENSTA, Centrale, INSA) spé robotique"],
@@ -701,6 +798,7 @@
         tagline: 'Comprendre et protéger les écosystèmes à grande échelle',
         description: "Tu étudies les relations entre les êtres vivants et leur environnement pour guider des décisions politiques ou industrielles. Inventaires d'espèces, études d'impact, modélisation climatique — tu es le traducteur entre la science du vivant et les enjeux du monde réel.",
         passions: ['nature', 'environnement', 'recherche', 'donnees'],
+        environments: ['terrain', 'bureau'],
         subjects: ['SVT'],
         subjectLink: "L'écologie, la biodiversité et les cycles biogéochimiques — tout ce que tu vois en SVT. La différence, c'est que dans ce métier tu vas sur le terrain pour collecter ces données toi-même.",
         path: ['Lycée : SVT, Maths', 'Post-bac : Licence Sciences de la Vie, Géographie, ou Environnement', 'Bac+5 : Master Écologie, Master Biodiversité et Gestion des Écosystèmes'],
@@ -712,6 +810,7 @@
         tagline: 'Transformer les données médicales en décisions qui sauvent des vies',
         description: "Tu analyses les résultats d'essais cliniques, d'études épidémiologiques, de cohortes de patients. Ton travail détermine si un médicament est efficace, si une intervention médicale vaut le risque. Tu es à l'intersection de la biologie, des maths et de l'informatique statistique.",
         passions: ['donnees', 'sante', 'maths', 'recherche'],
+        environments: ['bureau', 'ordi'],
         subjects: ['SVT', 'Maths', 'NSI'],
         subjectLink: "Rare métier qui utilise vraiment les trois : SVT pour comprendre les données biologiques, Maths pour les modèles statistiques, NSI pour le traitement computationnel avec R ou Python.",
         path: ['Lycée : SVT, Maths, NSI — combinaison idéale', 'Post-bac : Licence Maths-Bio, Maths Appliquées, ou Biologie', 'Bac+5 : Master Biostatistiques, Master Santé Publique spé stats'],
@@ -723,6 +822,7 @@
         tagline: 'Le code au service du génome et du vivant',
         description: "Tu utilises des algorithmes et des bases de données pour analyser des séquences d'ADN, de protéines, d'ARN. Séquençage haut débit, assemblage de génomes, recherche de biomarqueurs — tu traduis la langue des molécules en données exploitables.",
         passions: ['code', 'nature', 'donnees', 'sante'],
+        environments: ['labo', 'ordi'],
         subjects: ['SVT', 'NSI', 'Maths'],
         subjectLink: "Tu es la personne qui comprend à la fois le TP de PCR en SVT ET l'algorithme de tri en NSI. La bioinformatique est née exactement de cette intersection.",
         path: ['Lycée : SVT, NSI, Maths — trio parfait', 'Post-bac : Licence Bioinformatique, ou double licence Bio + Info', 'Bac+5 : Master Bioinformatique (Paris, Strasbourg, Bordeaux, Lyon)'],
@@ -734,6 +834,7 @@
         tagline: 'Soigner tous les vivants, pas seulement les humains',
         description: "Clinique pour animaux de compagnie, élevage, faune sauvage, ou industrie agroalimentaire — la médecine vétérinaire est extrêmement diverse. Tu diagnostiques, opères, prescris, et tu es souvent le premier maillon de la prévention des zoonoses.",
         passions: ['nature', 'sante', 'aider'],
+        environments: ['terrain', 'bureau'],
         subjects: ['SVT'],
         subjectLink: "La SVT est ta matière principale — anatomie comparée, physiologie, microbiologie, tout y est. C'est une des voies où la passion pour la biologie du lycée se traduit le plus directement.",
         path: ['Lycée : SVT, Maths, Physique-Chimie — concours très sélectif', 'BCPST (prépa bio) : 2 ans', 'École Nationale Vétérinaire : 5 ans (Maisons-Alfort, Lyon, Nantes, Toulouse)'],
@@ -745,6 +846,7 @@
         tagline: 'Protéger les systèmes contre les attaques invisibles',
         description: "Tu anticipes, détectes et réponds aux cyberattaques. Pentesting, audit de code, réponse à incidents, sécurisation d'architectures cloud — tu joues à un jeu de chasse permanent entre attaquants et défenseurs, où les règles changent tous les jours.",
         passions: ['code', 'tech', 'apps', 'donnees'],
+        environments: ['bureau', 'ordi'],
         subjects: ['NSI', 'Maths'],
         subjectLink: "En NSI, le chapitre sur les réseaux et les protocoles est le cœur de ton futur métier. La cryptographie — que tu verras en Maths — est l'outil de base de toute la sécurité informatique.",
         path: ['Lycée : NSI, Maths', "Post-bac : BUT Informatique, Licence Informatique", "Bac+5 : Master Cybersécurité, ou école d'ingénieur (EPITA, ENSIMAG)"],
@@ -756,6 +858,7 @@
         tagline: 'Créer des mondes entiers et les règles qui les gouvernent',
         description: "Tu conçois les mécaniques, les niveaux, les systèmes d'un jeu vidéo. Sur un petit studio indépendant tu touches à tout — narration, code, équilibrage. Dans les deux cas, tu construis des expériences que des millions de personnes vivent.",
         passions: ['tech', 'code', 'apps', 'recherche'],
+        environments: ['bureau', 'ordi'],
         subjects: ['NSI', 'Maths'],
         subjectLink: "Les Maths donnent accès à la géométrie 3D, la physique des moteurs de jeu, et l'optimisation des algorithmes de rendu. NSI t'apprend à penser en structures de données — exactement comment un niveau de jeu est représenté en mémoire.",
         path: ['Lycée : NSI, Maths', "Post-bac : Bachelor Game Design (ISART, Supinfogame, Rubika), ou Licence Informatique", "Bac+3/5 : Spécialisation selon profil (game programming, level design, VFX)"],
@@ -770,11 +873,21 @@
       { id: 'nsi',   label: 'NSI',   name: 'Numérique et Sciences Informatiques',theme: 'nsi',  tagline: "L'informatique comme pensée structurée.",       careers: ['Développeur·se logiciel','Ingénieur·e en IA','Bioinformaticien·ne','Game Designer','Ingénieur·e en cybersécurité'] },
     ];
 
+    var ENVIRONMENTS = [
+      { id: 'labo',    label: 'Laboratoire',      icon: '🔬' },
+      { id: 'bureau',  label: 'Bureau',            icon: '💼' },
+      { id: 'terrain', label: 'Terrain',           icon: '🌿' },
+      { id: 'ordi',    label: "Face à l'écran",   icon: '🖥️' },
+    ];
+
     // ── STATE ──
     var selectedPassions = new Set();
+    var selectedEnvs   = new Set();
     var passionGrid    = document.getElementById('passion-grid');
     var btnResults     = document.getElementById('btn-results');
     var btnReset       = document.getElementById('btn-reset');
+    var step2Section   = document.getElementById('step2');
+    var envGrid        = document.getElementById('env-grid');
     var resultsSection = document.getElementById('results');
     var careerGrid     = document.getElementById('career-grid');
     var selectedCount  = document.getElementById('selected-count');
@@ -785,6 +898,7 @@
 
     function init() {
       buildPassionGrid();
+      buildEnvGrid();
       buildMatieresGrid();
       triggerPassionAnimations();
       initScrollAnimations();
@@ -832,14 +946,47 @@
       selectedCount.textContent = n > 0 ? n + ' passion' + (n > 1 ? 's' : '') + ' sélectionnée' + (n > 1 ? 's' : '') : '';
     }
 
-    function computeResults() {
+    function computeResults(skipEnv) {
       var sel = Array.from(selectedPassions);
-      return CAREERS.map(function(c) { var score = c.passions.filter(function(p) { return sel.indexOf(p) !== -1; }).length; return Object.assign({}, c, { score: score }); })
-        .filter(function(c) { return c.score > 0; }).sort(function(a, b) { return b.score - a.score; });
+      var envSel = skipEnv ? [] : Array.from(selectedEnvs);
+      return CAREERS.map(function(c) {
+        var score = c.passions.filter(function(p) { return sel.indexOf(p) !== -1; }).length;
+        var envMatch = envSel.length > 0 && (c.environments || []).some(function(e) { return envSel.indexOf(e) !== -1; });
+        return Object.assign({}, c, { score: score, envMatch: envMatch });
+      })
+      .filter(function(c) { return c.score > 0; })
+      .sort(function(a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return (b.envMatch ? 1 : 0) - (a.envMatch ? 1 : 0);
+      });
     }
 
-    function showResults() {
-      var results = computeResults();
+    function showStep2() {
+      step2Section.removeAttribute('hidden');
+      setTimeout(function() { step2Section.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+    }
+
+    function buildEnvGrid() {
+      ENVIRONMENTS.forEach(function(env) {
+        var card = document.createElement('div');
+        card.className = 'env-card';
+        card.setAttribute('role', 'checkbox');
+        card.setAttribute('aria-checked', 'false');
+        card.setAttribute('tabindex', '0');
+        card.innerHTML = '<span class="env-icon" aria-hidden="true">' + env.icon + '</span><span class="env-label">' + env.label + '</span><span class="env-check" aria-hidden="true">✓</span>';
+        card.addEventListener('click', function() { toggleEnv(card, env.id); });
+        card.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleEnv(card, env.id); } });
+        envGrid.appendChild(card);
+      });
+    }
+
+    function toggleEnv(card, id) {
+      if (selectedEnvs.has(id)) { selectedEnvs.delete(id); card.classList.remove('selected'); card.setAttribute('aria-checked', 'false'); }
+      else { selectedEnvs.add(id); card.classList.add('selected'); card.setAttribute('aria-checked', 'true'); }
+    }
+
+    function showResultsFromStep2(skip) {
+      var results = computeResults(skip);
       careerGrid.innerHTML = '';
       if (results.length === 0) {
         careerGrid.innerHTML = '<p style="color:var(--text-muted);font-size:var(--sm);grid-column:1/-1;text-align:center;padding:3rem 0;">Aucun résultat — essaie d\'autres passions&nbsp;!</p>';
@@ -856,7 +1003,8 @@
       var card = document.createElement('div');
       card.className = 'career-card'; card.setAttribute('role', 'listitem');
       var tags = career.subjects.map(function(s) { var cls = s === 'SVT' ? 'tag-svt' : s === 'Maths' ? 'tag-math' : 'tag-nsi'; return '<span class="tag ' + cls + '">' + s + '</span>'; }).join('');
-      card.innerHTML = '<div class="career-header"><span class="career-icon">' + career.icon + '</span><div><div class="career-name">' + career.title + '</div><div class="career-score">↑ ' + career.score + ' passion' + (career.score > 1 ? 's' : '') + ' en commun</div></div></div><p class="career-tagline">' + career.tagline + '</p><div class="tag-row">' + tags + '</div><button class="btn btn-ghost" style="align-self:flex-start;font-size:var(--xs);padding:0.52rem 1.1rem;letter-spacing:0.04em;">En savoir plus →</button>';
+      var envBadge = career.envMatch ? '<span class="env-match-badge">✦ ton environnement</span>' : '';
+      card.innerHTML = '<div class="career-header"><span class="career-icon">' + career.icon + '</span><div><div class="career-name">' + career.title + '</div><div class="career-score">↑ ' + career.score + ' passion' + (career.score > 1 ? 's' : '') + ' en commun</div></div></div><p class="career-tagline">' + career.tagline + '</p><div class="tag-row">' + tags + envBadge + '</div><button class="btn btn-ghost" style="align-self:flex-start;font-size:var(--xs);padding:0.52rem 1.1rem;letter-spacing:0.04em;">En savoir plus →</button>';
       card.querySelector('button').addEventListener('click', function() { openModal(career.id); });
       return card;
     }
@@ -866,6 +1014,9 @@
       document.querySelectorAll('.passion-card.selected').forEach(function(c) { c.classList.remove('selected'); c.setAttribute('aria-checked', 'false'); });
       btnResults.disabled = true; btnResults.setAttribute('aria-disabled', 'true');
       selectedCount.textContent = '';
+      selectedEnvs.clear();
+      document.querySelectorAll('.env-card.selected').forEach(function(c) { c.classList.remove('selected'); c.setAttribute('aria-checked', 'false'); });
+      step2Section.setAttribute('hidden', '');
       resultsSection.setAttribute('hidden', '');
       document.getElementById('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }

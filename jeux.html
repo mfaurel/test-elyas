@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Futur — Quel jeu vidéo te ressemble ?</title>
+  <style>
+    /*
+      DESIGN SYSTEM — Mon Futur (identique à index.html)
+    */
+
+    :root {
+      --ground:         #0F0D1C;
+      --ground-raised:  #1A1730;
+      --ground-card:    rgba(26, 23, 48, 0.72);
+      --ground-glass:   rgba(15, 13, 28, 0.84);
+      --text:           #EDE6D3;
+      --text-muted:     rgba(237, 230, 211, 0.52);
+      --text-faint:     rgba(237, 230, 211, 0.25);
+      --accent:         #1ED89C;
+      --accent-dim:     rgba(30, 216, 156, 0.11);
+      --accent-warm:    #F0A83E;
+      --accent-violet:  #7B6FE8;
+      --accent-danger:  #E8614C;
+
+      --grad-hero:   radial-gradient(ellipse 140% 90% at 50% 35%, #1B1632 0%, #0F0D1C 68%);
+      --grad-accent: linear-gradient(95deg, #1ED89C 0%, #7B6FE8 100%);
+
+      --glass-border: rgba(237, 230, 211, 0.08);
+      --glass-blur:   blur(20px);
+
+      --font-display: Georgia, 'Times New Roman', Times, serif;
+      --font-body:    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono:    'Courier New', Courier, monospace;
+
+      --hero-size: clamp(2.6rem, 7.5vw, 5rem);
+      --xl:   clamp(1.45rem, 3.2vw, 2.1rem);
+      --lg:   1.15rem;
+      --base: 1rem;
+      --sm:   0.875rem;
+      --xs:   0.72rem;
+
+      --r-card: 14px;
+      --r-btn:  9px;
+      --r-pill: 100px;
+
+      --ease-out:    cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--ground);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: var(--base);
+      line-height: 1.62;
+      overflow-x: hidden;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ── NAVIGATION ── */
+    #nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--ground-glass);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-inner {
+      max-width: 1160px; margin: 0 auto;
+      padding: 0.875rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1rem; font-style: italic; font-weight: bold;
+      text-decoration: none;
+      background: var(--grad-accent);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.01em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none;
+      font-size: var(--xs); letter-spacing: 0.08em; text-transform: uppercase;
+      font-family: var(--font-mono);
+      transition: color 150ms;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.active { color: var(--accent); }
+    @media (max-width: 500px) { .nav-links { display: none; } }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.8rem 1.75rem;
+      border-radius: var(--r-btn);
+      font-size: var(--sm); font-weight: 700;
+      cursor: pointer; border: none; text-decoration: none;
+      font-family: var(--font-body);
+      transition: transform 150ms var(--ease-spring), box-shadow 150ms;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .btn:disabled { opacity: 0.25; pointer-events: none; }
+
+    .btn-primary {
+      background: var(--accent); color: #0A0818;
+      box-shadow: 0 4px 22px rgba(30,216,156,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 8px 38px rgba(30,216,156,0.48); }
+
+    .btn-ghost {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--glass-border);
+    }
+    .btn-ghost:hover { background: rgba(237,230,211,0.05); }
+
+    .btn-reset {
+      background: transparent; color: var(--accent-danger);
+      border: 1px solid rgba(232,97,76,0.28);
+      font-size: var(--xs); padding: 0.52rem 1rem;
+      font-family: var(--font-mono); letter-spacing: 0.06em;
+    }
+    .btn-reset:hover { background: rgba(232,97,76,0.07); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100svh;
+      display: grid; place-items: center; text-align: center;
+      padding: 5rem 1.5rem;
+      background: var(--grad-hero);
+      position: relative; overflow: hidden;
+    }
+    #hero-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .hero-content {
+      position: relative; z-index: 1; max-width: 800px;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--accent);
+      letter-spacing: 0.24em; text-transform: uppercase;
+      margin-bottom: 1.75rem;
+      opacity: 0;
+      animation: riseIn 0.7s var(--ease-out) 0.15s forwards;
+    }
+    #hero h1 {
+      font-family: var(--font-display);
+      font-size: var(--hero-size);
+      font-weight: bold;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 1.75rem;
+      opacity: 0;
+      animation: riseIn 0.85s var(--ease-out) 0.3s forwards;
+    }
+    #hero h1 em { font-style: italic; color: var(--text-muted); }
+    #hero h1 .accent-word { color: var(--accent); font-style: normal; }
+    .hero-sub {
+      font-size: var(--lg);
+      color: var(--text-muted);
+      max-width: 520px; margin: 0 auto 2.25rem;
+      line-height: 1.78;
+      opacity: 0;
+      animation: riseIn 0.85s var(--ease-out) 0.48s forwards;
+    }
+    .hero-cta {
+      opacity: 0;
+      animation: riseIn 0.8s var(--ease-out) 0.65s forwards;
+    }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── DIVIDER ── */
+    .divider { height: 1px; background: var(--glass-border); }
+
+    /* ── SECTION ANATOMY ── */
+    .section-wrap {
+      max-width: 1160px; margin: 0 auto;
+      padding: 6rem 1.5rem;
+    }
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--accent);
+      letter-spacing: 0.24em; text-transform: uppercase;
+      display: block; margin-bottom: 0.75rem;
+    }
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: var(--xl);
+      font-weight: bold; letter-spacing: -0.01em;
+      line-height: 1.18; margin-bottom: 1rem;
+    }
+    .section-sub {
+      font-size: var(--sm); color: var(--text-muted);
+      line-height: 1.72; max-width: 540px;
+    }
+
+    /* ── QUIZ ── */
+    .quiz-header { margin-bottom: 2.5rem; }
+
+    #vibe-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.875rem;
+      margin-bottom: 2.25rem;
+    }
+    @media (max-width: 880px) { #vibe-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 560px) { #vibe-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .passion-card {
+      background: var(--ground-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r-card);
+      padding: 1.35rem 0.9rem;
+      cursor: pointer; user-select: none;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.55rem; text-align: center;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      transition:
+        transform 270ms var(--ease-spring),
+        box-shadow 270ms,
+        border-color 190ms,
+        background 190ms;
+      position: relative;
+      transform: scale(0.35); opacity: 0;
+      min-height: 106px; justify-content: center;
+    }
+    .passion-card.animate {
+      animation: bloom 460ms var(--ease-spring) forwards;
+    }
+    @keyframes bloom {
+      from { transform: scale(0.35); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    .passion-card:hover {
+      transform: scale(1.03) translateY(-3px);
+      box-shadow: 0 10px 32px rgba(30,216,156,0.11);
+    }
+    .passion-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 26px rgba(30,216,156,0.2);
+    }
+    .card-icon { font-size: 2.1rem; line-height: 1; }
+    .card-label {
+      font-size: 0.78rem; font-weight: 600;
+      color: var(--text); line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+    .check-badge {
+      position: absolute; top: 0.6rem; right: 0.6rem;
+      width: 19px; height: 19px;
+      background: var(--accent); color: #0A0818;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 0.58rem; font-weight: 900;
+      opacity: 0; transform: scale(0);
+      transition: opacity 150ms, transform 150ms var(--ease-spring);
+    }
+    .passion-card.selected .check-badge { opacity: 1; transform: scale(1); }
+
+    .quiz-footer { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    #selected-count {
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--text-muted); font-weight: 600;
+      min-width: 260px;
+    }
+    #selected-count.need-more { color: var(--accent-warm); }
+
+    /* ── RESULTS ── */
+    #results[hidden] { display: none; }
+    .results-header { margin-bottom: 2.25rem; }
+    #results-count {
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--text-muted);
+      margin-top: 0.5rem; display: block;
+    }
+
+    /* Spotlight — meilleur match */
+    #results-spotlight {
+      margin-bottom: 2.25rem;
+      border-radius: var(--r-card);
+      border: 1px solid rgba(30,216,156,0.25);
+      background: linear-gradient(135deg, rgba(30,216,156,0.06) 0%, rgba(123,111,232,0.04) 100%);
+      padding: 2rem 2rem 1.75rem;
+      position: relative; overflow: hidden;
+      display: flex; gap: 2rem; align-items: center;
+      flex-wrap: wrap;
+    }
+    #results-spotlight[hidden] { display: none; }
+    #spotlight-mood-bg {
+      position: absolute;
+      right: -0.1em; top: 50%; transform: translateY(-50%);
+      font-family: var(--font-display);
+      font-size: clamp(4.5rem, 12vw, 9rem);
+      font-weight: bold; font-style: italic;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(30,216,156,0.14);
+      pointer-events: none; user-select: none;
+      white-space: nowrap;
+    }
+    .spotlight-badge {
+      font-family: var(--font-mono);
+      font-size: 0.58rem; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(30,216,156,0.1);
+      border: 1px solid rgba(30,216,156,0.22);
+      border-radius: var(--r-pill);
+      padding: 0.2rem 0.75rem;
+      display: inline-block; margin-bottom: 0.75rem;
+    }
+    .spotlight-icon { font-size: 3.2rem; line-height: 1; flex-shrink: 0; }
+    .spotlight-content { flex: 1; min-width: 200px; position: relative; z-index: 1; }
+    .spotlight-title {
+      font-family: var(--font-display);
+      font-size: var(--xl); font-weight: bold;
+      letter-spacing: -0.01em; line-height: 1.15;
+      margin-bottom: 0.45rem;
+    }
+    .spotlight-why {
+      font-size: var(--sm); color: var(--accent);
+      line-height: 1.62; font-style: italic;
+      margin-bottom: 0.875rem;
+    }
+    .spotlight-meta {
+      display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    }
+
+    /* Game grid */
+    #game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+    }
+    @media (max-width: 900px) { #game-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { #game-grid { grid-template-columns: 1fr; } }
+
+    .game-card {
+      background: var(--ground-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r-card);
+      padding: 1.25rem;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      display: flex; flex-direction: column; gap: 0.75rem;
+      cursor: pointer;
+      transition: transform 250ms var(--ease-spring), box-shadow 250ms, border-color 190ms;
+      opacity: 0; transform: translateY(16px);
+    }
+    .game-card.visible {
+      animation: slideUp 360ms var(--ease-out) forwards;
+    }
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 44px rgba(30,216,156,0.09);
+    }
+    .game-card.top-match {
+      border-color: rgba(30,216,156,0.35);
+      box-shadow: 0 0 0 1px rgba(30,216,156,0.18), 0 8px 32px rgba(30,216,156,0.12);
+    }
+
+    .game-header { display: flex; align-items: flex-start; gap: 0.875rem; }
+    .game-icon { font-size: 1.9rem; line-height: 1; flex-shrink: 0; }
+    .game-name { font-size: 0.98rem; font-weight: 700; line-height: 1.25; }
+    .game-score {
+      font-family: var(--font-mono);
+      font-size: 0.6rem; color: var(--accent); font-weight: 700; margin-top: 3px;
+    }
+    .game-tagline { font-size: var(--sm); color: var(--text-muted); line-height: 1.55; flex: 1; }
+    .game-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .game-mood {
+      font-family: var(--font-mono);
+      font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--accent-warm);
+    }
+    .game-difficulty {
+      font-size: 0.65rem; color: var(--text-muted);
+      display: flex; align-items: center; gap: 0.3rem;
+    }
+    .diff-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .diff-accessible { background: #1ED89C; }
+    .diff-modere     { background: #F0A83E; }
+    .diff-difficile  { background: #E8614C; }
+
+    /* Tags */
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.62rem; font-weight: 600;
+      padding: 0.18rem 0.52rem;
+      border-radius: var(--r-pill);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .tag-platform { background: rgba(237,230,211,0.05); color: var(--text-muted); border: 1px solid var(--glass-border); }
+    .tag-aventure  { background: rgba(30,216,156,0.12);  color: #1ED89C; border: 1px solid rgba(30,216,156,0.22); }
+    .tag-puzzle    { background: rgba(123,111,232,0.12); color: #9C94FF; border: 1px solid rgba(123,111,232,0.22); }
+    .tag-rpg       { background: rgba(240,168,62,0.12);  color: #F0A83E; border: 1px solid rgba(240,168,62,0.22); }
+    .tag-action    { background: rgba(232,97,76,0.12);   color: #E8614C; border: 1px solid rgba(232,97,76,0.22); }
+    .tag-simulation{ background: rgba(62,207,207,0.12);  color: #3ECFCF; border: 1px solid rgba(62,207,207,0.22); }
+    .tag-social-g  { background: rgba(237,230,211,0.08); color: var(--text); border: 1px solid rgba(237,230,211,0.16); }
+
+    /* ── MODAL ── */
+    #modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(8,7,18,0.9);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: grid; place-items: center;
+      padding: 1.5rem;
+      opacity: 0; transition: opacity 260ms;
+    }
+    #modal-overlay.open { opacity: 1; }
+    #modal-overlay[hidden] { display: none !important; }
+
+    #modal-box {
+      background: var(--ground-raised);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem 2rem 2.5rem;
+      max-width: 620px; width: 100%;
+      max-height: 90svh; overflow-y: auto;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.72);
+      transform: scale(0.93) translateY(18px);
+      transition: transform 300ms var(--ease-spring);
+      position: relative;
+      scrollbar-width: thin;
+      scrollbar-color: var(--glass-border) transparent;
+    }
+    #modal-overlay.open #modal-box { transform: scale(1) translateY(0); }
+
+    .modal-close-btn {
+      position: absolute; top: 1rem; right: 1rem;
+      background: rgba(237,230,211,0.05); border: 1px solid var(--glass-border);
+      border-radius: 50%; width: 34px; height: 34px;
+      cursor: pointer; color: var(--text);
+      display: grid; place-items: center;
+      font-size: 0.85rem; transition: background 150ms;
+    }
+    .modal-close-btn:hover { background: rgba(237,230,211,0.12); }
+
+    .modal-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; padding-right: 2.5rem; }
+    .modal-icon-lg { font-size: 2.4rem; line-height: 1; flex-shrink: 0; }
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem; font-weight: bold;
+      letter-spacing: -0.01em; line-height: 1.2;
+    }
+    .modal-body-text {
+      font-size: var(--sm); color: var(--text-muted); line-height: 1.78; margin-bottom: 1.25rem;
+    }
+    .modal-section { margin-top: 1.25rem; }
+    .modal-sec-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem; color: var(--accent);
+      letter-spacing: 0.24em; text-transform: uppercase;
+      display: block; margin-bottom: 0.6rem;
+    }
+    .modal-why-block {
+      font-size: var(--sm); color: var(--accent);
+      line-height: 1.72; font-style: italic;
+      background: rgba(30,216,156,0.06);
+      border-left: 2px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+    }
+    .modal-meta-row {
+      display: flex; gap: 1.5rem; flex-wrap: wrap;
+      font-family: var(--font-mono); font-size: 0.7rem;
+    }
+    .modal-meta-item { display: flex; flex-direction: column; gap: 0.2rem; }
+    .modal-meta-label { color: var(--text-faint); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.58rem; }
+    .modal-meta-value { color: var(--text); font-weight: 700; }
+    .modal-diff-value { display: flex; align-items: center; gap: 0.4rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2.5rem 1.5rem; text-align: center;
+      border-top: 1px solid var(--glass-border);
+      font-family: var(--font-mono);
+      font-size: var(--xs); color: var(--text-faint);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    footer .footer-accent { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav" role="navigation" aria-label="Navigation principale">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">Mon Futur</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Métiers</a></li>
+        <li><a href="#quiz" class="active">Jeux vidéo</a></li>
+      </ul>
+      <button class="btn btn-reset" id="btn-reset">↺ recommencer</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" aria-label="Accueil">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Découverte · Jeux vidéo · Vibe check</p>
+      <h1>
+        <em>Quel jeu vidéo</em><br>
+        <span class="accent-word">te ressemble</span><br>
+        <em>vraiment ?</em>
+      </h1>
+      <p class="hero-sub">
+        Pas de liste de genres à cocher. Dis-nous ce qui t'anime —<br>
+        on te trouve le jeu qui te correspond.
+      </p>
+      <div class="hero-cta">
+        <a href="#quiz" class="btn btn-primary">Trouver mon jeu &nbsp;→</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- QUIZ -->
+  <section id="quiz" aria-label="Sélection de vibes">
+    <div class="section-wrap">
+      <div class="quiz-header">
+        <span class="section-eyebrow">Étape 1 sur 2</span>
+        <h2 class="section-heading">Qu'est-ce qui t'anime vraiment ?</h2>
+        <p class="section-sub">Clique sur tout ce qui te parle. Choisis au moins 2 vibes pour de meilleurs résultats.</p>
+      </div>
+      <div id="vibe-grid" role="group" aria-label="Sélection de vibes"></div>
+      <div class="quiz-footer">
+        <button class="btn btn-primary" id="btn-results" disabled aria-disabled="true" onclick="showResults()">
+          Voir mes jeux &nbsp;→
+        </button>
+        <span id="selected-count" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- RESULTS -->
+  <section id="results" hidden aria-label="Jeux recommandés">
+    <div class="section-wrap">
+      <div class="results-header">
+        <span class="section-eyebrow">Étape 2 sur 2</span>
+        <h2 class="section-heading">Tes jeux idéaux</h2>
+        <span id="results-count" aria-live="polite"></span>
+      </div>
+      <div id="results-spotlight" hidden aria-label="Meilleur match"></div>
+      <div id="game-grid" role="list"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Fait pour un lycéen curieux de Seconde &nbsp;·&nbsp; <span class="footer-accent">Mon Futur</span> &nbsp;·&nbsp; 2026</p>
+  </footer>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title-id">
+    <div id="modal-box"></div>
+  </div>
+
+  <script>
+    var VIBES = [
+      { id: 'explorer',   label: 'Explorer des mondes',      icon: '🌍' },
+      { id: 'defi',       label: 'Dépasser mes limites',     icon: '🏆' },
+      { id: 'histoire',   label: 'Vivre une histoire',       icon: '📖' },
+      { id: 'creer',      label: 'Créer librement',          icon: '🎨' },
+      { id: 'social',     label: 'Jouer avec des amis',      icon: '🤝' },
+      { id: 'adrenaline', label: "Ressentir l'adrénaline",   icon: '⚡' },
+      { id: 'humour',     label: 'Rigoler et m\'amuser',     icon: '😂' },
+      { id: 'detente',    label: 'Me détendre',              icon: '🌿' },
+    ];
+
+    var GAMES = [
+      {
+        id: 'zelda-botw',
+        emoji: '🗡️',
+        title: 'Zelda: Breath of the Wild',
+        tagline: "Un monde entier à explorer sans jamais te dire quoi faire",
+        platform: ['Nintendo Switch'],
+        genre: ['Aventure', 'RPG'],
+        vibes: ['explorer', 'defi', 'histoire'],
+        description: "Tu arrives sur une plaine et tu peux aller absolument partout. Pas de tutoriel interminable, pas de couloir — juste un horizon. Tu résoudras des puzzles en physique, escaladeras des montagnes sous l'orage, et déstabiliseras des colosses avec la seule logique et ta créativité.",
+        why: "Ce jeu te correspond parce que tu aimes te perdre dans un monde vaste et trouver ton propre chemin.",
+        hours: '50–200h',
+        difficulty: 'Modéré',
+        mood: 'Épique'
+      },
+      {
+        id: 'minecraft',
+        emoji: '⛏️',
+        title: 'Minecraft',
+        tagline: "Le seul jeu où ta seule limite, c'est ton imagination",
+        platform: ['PC', 'Switch', 'PS5', 'Xbox', 'Mobile'],
+        genre: ['Simulation', 'Aventure'],
+        vibes: ['creer', 'explorer', 'social'],
+        description: "Tu construis, tu explores, tu survives — ou les trois à la fois. Minecraft est à la fois un terrain de jeu infini pour ériger des châteaux épiques et un monde à explorer rempli de donjons et de mystères. Avec des amis, c'est un terrain de jeu collectif illimité.",
+        why: "Ce jeu te correspond parce que tu trouves autant de plaisir à bâtir qu'à découvrir ce qu'il y a derrière la prochaine colline.",
+        hours: '∞',
+        difficulty: 'Accessible',
+        mood: 'Infini'
+      },
+      {
+        id: 'elden-ring',
+        emoji: '💀',
+        title: 'Elden Ring',
+        tagline: "Le monde le plus hostile que tu n'auras jamais voulu quitter",
+        platform: ['PC', 'PS5', 'Xbox'],
+        genre: ['RPG', 'Action'],
+        vibes: ['defi', 'explorer', 'histoire'],
+        description: "Elden Ring te jette dans l'Entre-Terre sans explication. Chaque boss va te tuer plusieurs fois. Chaque victoire est une euphorie pure. Le monde est immense, mystérieux, conçu par Miyazaki et George R.R. Martin — et chaque recoin cache quelque chose de stupéfiant.",
+        why: "Ce jeu te correspond parce que l'obstacle est pour toi une invitation, pas un mur.",
+        hours: '60–150h',
+        difficulty: 'Difficile',
+        mood: 'Brutal'
+      },
+      {
+        id: 'stardew-valley',
+        emoji: '🌾',
+        title: 'Stardew Valley',
+        tagline: "Cultive, construis, aime — un RPG de ferme fait par une seule personne",
+        platform: ['PC', 'Switch', 'PS5', 'Xbox', 'Mobile'],
+        genre: ['Simulation', 'RPG'],
+        vibes: ['creer', 'detente', 'social'],
+        description: "Tu hérites d'une ferme en friche et tu la transformes à ton rythme. Cultive des légumes, explore des mines, noue des amitiés avec les habitants du village, construis la maison de tes rêves. Rien ne presse — c'est toi qui décides de ta journée.",
+        why: "Ce jeu te correspond parce que tu trouves du bonheur dans les petits progrès quotidiens et la liberté de créer à ton rythme.",
+        hours: '50–200h',
+        difficulty: 'Accessible',
+        mood: 'Zen'
+      },
+      {
+        id: 'among-us',
+        emoji: '🛸',
+        title: 'Among Us',
+        tagline: "Ne fais confiance à personne. Pas même à ton meilleur ami",
+        platform: ['PC', 'Switch', 'PS5', 'Xbox', 'Mobile'],
+        genre: ['Social'],
+        vibes: ['social', 'humour', 'adrenaline'],
+        description: "Un imposteur se cache parmi l'équipage. À toi de le trouver — ou de bluffer si c'est toi. Chaque partie de 10–15 minutes est un concentré de paranoïa, d'argumentation et de fous rires. Idéal pour jouer ensemble quand on est plusieurs.",
+        why: "Ce jeu te correspond parce que tu kiffes les dynamiques de groupe, les retournements de situation et les délires qui durent jusqu'à minuit.",
+        hours: '∞ (parties de 15 min)',
+        difficulty: 'Accessible',
+        mood: 'Chaos'
+      },
+      {
+        id: 'hollow-knight',
+        emoji: '🦋',
+        title: 'Hollow Knight',
+        tagline: "Un royaume d'insectes souterrain d'une beauté mélancolique",
+        platform: ['PC', 'Switch'],
+        genre: ['Action', 'Aventure'],
+        vibes: ['defi', 'explorer', 'histoire'],
+        description: "Tu incarnes un petit chevalier muet qui descend dans un royaume souterrain oublié. Chaque zone cache des secrets, chaque boss demande de la précision et de la mémoire musculaire. L'atmosphère est unique — sombre, belle, pleine d'une tristesse douce.",
+        why: "Ce jeu te correspond parce que tu cherches des jeux qui te respectent : ni trop faciles, ni condescendants.",
+        hours: '35–60h',
+        difficulty: 'Difficile',
+        mood: 'Mélancolique'
+      },
+      {
+        id: 'animal-crossing',
+        emoji: '🏝️',
+        title: 'Animal Crossing',
+        tagline: "Ton île, ta vibe, tes règles — sans objectif imposé",
+        platform: ['Switch'],
+        genre: ['Simulation', 'Social'],
+        vibes: ['detente', 'creer', 'social'],
+        description: "Tu aménages une île avec tes voisins anthropomorphes, tu décores chaque coin, tu invites des amis. Il n'y a pas de monstre à vaincre — juste une île à rendre belle. Le jeu suit l'horloge réelle : des événements spéciaux au printemps, des fêtes en hiver.",
+        why: "Ce jeu te correspond parce que l'idée de créer un espace qui te ressemble entièrement te parle profondément.",
+        hours: '∞',
+        difficulty: 'Accessible',
+        mood: 'Doux'
+      },
+      {
+        id: 'celeste',
+        emoji: '⛰️',
+        title: 'Celeste',
+        tagline: "Grimper une montagne pour comprendre ce qu'on ressent vraiment",
+        platform: ['PC', 'Switch', 'PS5', 'Xbox'],
+        genre: ['Action', 'Aventure'],
+        vibes: ['defi', 'histoire', 'detente'],
+        description: "Madeline veut gravir la montagne Céleste. Tu mourras des milliers de fois sur les puzzles de plateforme les plus précis jamais conçus — et tu voudras toujours recommencer. En parallèle, le jeu raconte une histoire sur l'anxiété et l'acceptation de soi, avec une sincérité rare.",
+        why: "Ce jeu te correspond parce que l'obstacle n'est jamais injuste — il attend juste que tu deviennes meilleur.",
+        hours: '8–25h',
+        difficulty: 'Difficile',
+        mood: 'Intense'
+      },
+      {
+        id: 'journey',
+        emoji: '🏜️',
+        title: 'Journey',
+        tagline: "2 heures. Aucun mot. Inoubliable",
+        platform: ['PC', 'PS5'],
+        genre: ['Aventure'],
+        vibes: ['explorer', 'detente', 'histoire'],
+        description: "Tu traverses un désert vers une montagne lumineuse. En chemin, tu peux croiser un autre joueur — sans jamais connaître son nom, sans parler. Juste deux silhouettes qui avancent ensemble. Journey est peut-être le jeu le plus court et le plus fort de cette liste.",
+        why: "Ce jeu te correspond parce que tu cherches des expériences qui te touchent, pas seulement qui te challengent.",
+        hours: '2–3h',
+        difficulty: 'Accessible',
+        mood: 'Poétique'
+      },
+      {
+        id: 'disco-elysium',
+        emoji: '🔮',
+        title: 'Disco Elysium',
+        tagline: "Un jeu de rôle où ton personnage est littéralement en crise existentielle",
+        platform: ['PC', 'PS5'],
+        genre: ['RPG', 'Aventure'],
+        vibes: ['histoire', 'humour', 'explorer'],
+        description: "Tu joues un détective qui se réveille sans mémoire dans un monde en ruines politiques. Tout se joue en dialogues et en jets de dés. L'humour est absurde, l'écriture est brillante, et le jeu te parle vraiment de politique, d'identité et de ce que ça veut dire d'exister.",
+        why: "Ce jeu te correspond parce que tu adores les histoires avec de la profondeur — et qu'un bon gag peut te faire réfléchir pendant des heures.",
+        hours: '40–80h',
+        difficulty: 'Accessible',
+        mood: 'Absurde'
+      },
+      {
+        id: 'fortnite',
+        emoji: '🎯',
+        title: 'Fortnite',
+        tagline: "100 joueurs, une île, le dernier debout gagne",
+        platform: ['PC', 'PS5', 'Xbox', 'Mobile', 'Switch'],
+        genre: ['Action'],
+        vibes: ['adrenaline', 'social', 'defi'],
+        description: "Le battle royale le plus joué du monde. Tu sautes d'un bus volant avec rien, tu pilles des ressources, tu élimines des adversaires et tu essaies de survivre jusqu'à la fin. C'est adrénaline pure, jeu en équipe, et chaque saison apporte un nouveau méta.",
+        why: "Ce jeu te correspond parce que tu joues mieux sous pression — et que la victoire finale a un goût incomparable.",
+        hours: '∞',
+        difficulty: 'Modéré',
+        mood: 'Intense'
+      },
+      {
+        id: 'rocket-league',
+        emoji: '🚀',
+        title: 'Rocket League',
+        tagline: "Du foot avec des voitures fusées. Non, vraiment",
+        platform: ['PC', 'PS5', 'Xbox', 'Switch'],
+        genre: ['Action'],
+        vibes: ['adrenaline', 'defi', 'social'],
+        description: "Des voitures font des pirouettes aériennes pour marquer des buts avec un ballon géant. Le concept est absurde. La mécanique est d'une profondeur insondable. Rocket League a un des plafonds de skill les plus hauts du jeu compétitif — et un des jeux en équipe les plus satisfaisants.",
+        why: "Ce jeu te correspond parce que tu t'épanouis dans la maîtrise technique et que la compétition saine te motive.",
+        hours: '∞',
+        difficulty: 'Modéré',
+        mood: 'Électrique'
+      },
+      {
+        id: 'portal-2',
+        emoji: '🔵',
+        title: 'Portal 2',
+        tagline: "Un pistolet à portails, un robot sarcastique, des puzzles impossibles",
+        platform: ['PC', 'PS5', 'Xbox'],
+        genre: ['Puzzle', 'Action'],
+        vibes: ['humour', 'defi', 'social'],
+        description: "Tu résoudras des puzzles en créant des portails pour traverser l'espace — seul ou à deux en co-op. GLaDOS, l'IA qui te teste, est l'un des personnages les plus drôles et inquiétants de l'histoire du jeu vidéo. Le co-op avec un ami est une expérience à part entière.",
+        why: "Ce jeu te correspond parce que tu adores les puzzles où la solution évidente est un piège — et que tu rigoles même en échouant.",
+        hours: '8–15h',
+        difficulty: 'Modéré',
+        mood: 'Malin'
+      },
+      {
+        id: 'undertale',
+        emoji: '❤️',
+        title: 'Undertale',
+        tagline: "Le RPG qui se souvient de tout ce que tu as fait",
+        platform: ['PC', 'Switch'],
+        genre: ['RPG', 'Aventure'],
+        vibes: ['histoire', 'humour', 'detente'],
+        description: "Dans Undertale, tu peux finir le jeu entier sans tuer un seul ennemi. Ou tu peux tout exterminer. Le jeu s'en souvient et ça change tout. Les personnages sont mémorables, les blagues sont hilarantes, et la fin te restera longtemps.",
+        why: "Ce jeu te correspond parce que tu cherches des jeux qui te font sentir que tes choix comptent vraiment.",
+        hours: '6–20h',
+        difficulty: 'Accessible',
+        mood: 'Touchant'
+      },
+      {
+        id: 'hades',
+        emoji: '🔥',
+        title: 'Hades',
+        tagline: "Meurs, recommence, deviens plus fort — et découvre l'histoire en mourant",
+        platform: ['PC', 'Switch', 'PS5', 'Xbox'],
+        genre: ['Action', 'RPG'],
+        vibes: ['defi', 'histoire', 'adrenaline'],
+        description: "Tu joues Zagreus, fils d'Hadès, qui essaie de s'échapper des Enfers. Chaque run dure 20–30 minutes, chaque mort t'apporte de nouveaux dialogues et révèle la suite de l'histoire. C'est un des jeux les plus polis et addictifs jamais conçus.",
+        why: "Ce jeu te correspond parce que tu veux que chaque tentative ratée te rapproche quand même de quelque chose.",
+        hours: '30–100h',
+        difficulty: 'Modéré',
+        mood: 'Addictif'
+      },
+      {
+        id: 'it-takes-two',
+        emoji: '🤲',
+        title: 'It Takes Two',
+        tagline: "Un jeu de coopération qui réinvente ses mécaniques à chaque chapitre",
+        platform: ['PC', 'PS5', 'Xbox'],
+        genre: ['Aventure', 'Action'],
+        vibes: ['social', 'adrenaline', 'histoire'],
+        description: "Deux joueurs, un seul écran partagé, une histoire de couple qui divorce racontée à travers leurs enfants. Chaque chapitre invente une nouvelle mécanique de jeu — des niveaux de ski, des séquences de tir, du jardinage. Conçu pour être joué avec quelqu'un qu'on connaît.",
+        why: "Ce jeu te correspond parce que jouer avec quelqu'un d'autre est pour toi aussi important que le jeu lui-même.",
+        hours: '12–15h',
+        difficulty: 'Accessible',
+        mood: 'Complice'
+      },
+      {
+        id: 'sea-of-thieves',
+        emoji: '⚓',
+        title: 'Sea of Thieves',
+        tagline: "Sois pirate. Vraiment pirate",
+        platform: ['PC', 'Xbox'],
+        genre: ['Aventure', 'Social'],
+        vibes: ['explorer', 'social', 'humour'],
+        description: "Tu navigues sur les mers avec ton équipage, tu pilles des trésors, tu coules des navires ennemis et tu te bats contre des poulpes géants. Rien ne se passe jamais comme prévu, et c'est exactement ce qui rend chaque session inoubliable.",
+        why: "Ce jeu te correspond parce que les meilleures histoires de jeu vidéo sont celles qui arrivent par accident avec des amis.",
+        hours: '∞',
+        difficulty: 'Accessible',
+        mood: 'Épique'
+      },
+      {
+        id: 'ori',
+        emoji: '🌟',
+        title: 'Ori and the Blind Forest',
+        tagline: "La forêt la plus belle du jeu vidéo cache un des plus grands défis",
+        platform: ['PC', 'Xbox', 'Switch'],
+        genre: ['Aventure', 'Action'],
+        vibes: ['histoire', 'detente', 'explorer'],
+        description: "Ori est une créature de lumière qui traverse une forêt mourante pour la sauver. Visuellement, c'est parmi les plus beaux jeux jamais créés. Les plateformes sont exigeantes, la musique est somptueuse, et l'histoire te touchera dès les premières minutes.",
+        why: "Ce jeu te correspond parce que tu cherches une expérience qui soit à la fois belle à regarder et satisfaisante à maîtriser.",
+        hours: '8–12h',
+        difficulty: 'Modéré',
+        mood: 'Lumineux'
+      },
+      {
+        id: 'overcooked-2',
+        emoji: '🍳',
+        title: 'Overcooked 2',
+        tagline: "Des cuisines infernales pour tester vos amitiés",
+        platform: ['PC', 'Switch', 'PS5', 'Xbox'],
+        genre: ['Social', 'Action'],
+        vibes: ['social', 'humour', 'adrenaline'],
+        description: "Tu dois cuisiner des plats dans des niveaux impossibles — sur un bateau qui tangue, dans une cuisine à deux étages qui bascule, sur des icebergs qui dérivent. En co-op, ça crée des situations de panique et d'hystérie collective garanties.",
+        why: "Ce jeu te correspond parce que le chaos organisé entre amis est ta définition du bon moment.",
+        hours: '6–15h',
+        difficulty: 'Modéré',
+        mood: 'Délire'
+      },
+      {
+        id: 'outer-wilds',
+        emoji: '🌌',
+        title: 'Outer Wilds',
+        tagline: "Un système solaire qui explose toutes les 22 minutes — et toi qui recommences",
+        platform: ['PC', 'PS5', 'Xbox'],
+        genre: ['Aventure', 'Puzzle'],
+        vibes: ['explorer', 'histoire', 'defi'],
+        description: "Tu es un astronaute coincé dans une boucle temporelle de 22 minutes au bout de laquelle le soleil explose. Pas de combat, pas de niveaux — juste des planètes à explorer et un mystère à comprendre. Outer Wilds est un des jeux les plus originaux et émouvants de la dernière décennie.",
+        why: "Ce jeu te correspond parce que la curiosité pure — sans récompense externe — est ton moteur.",
+        hours: '15–25h',
+        difficulty: 'Modéré',
+        mood: 'Vertigineux'
+      },
+    ];
+
+    /* ── STATE ── */
+    var selectedVibes  = new Set();
+    var vibeGrid       = document.getElementById('vibe-grid');
+    var btnResults     = document.getElementById('btn-results');
+    var btnReset       = document.getElementById('btn-reset');
+    var resultsSection = document.getElementById('results');
+    var spotlight      = document.getElementById('results-spotlight');
+    var gameGrid       = document.getElementById('game-grid');
+    var selectedCount  = document.getElementById('selected-count');
+    var resultsCount   = document.getElementById('results-count');
+    var modalOverlay   = document.getElementById('modal-overlay');
+    var modalBox       = document.getElementById('modal-box');
+
+    function init() {
+      buildVibeGrid();
+      triggerVibeAnimations();
+      initHeroCanvas();
+      btnReset.addEventListener('click', resetQuiz);
+      modalOverlay.addEventListener('click', function(e) { if (e.target === modalOverlay) closeModal(); });
+      document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !modalOverlay.hasAttribute('hidden')) closeModal(); });
+    }
+
+    function buildVibeGrid() {
+      VIBES.forEach(function(v, i) {
+        var card = document.createElement('div');
+        card.className = 'passion-card';
+        card.dataset.id = v.id;
+        card.setAttribute('role', 'checkbox');
+        card.setAttribute('aria-checked', 'false');
+        card.setAttribute('tabindex', '0');
+        card.style.animationDelay = (i * 58) + 'ms';
+        card.innerHTML = '<span class="card-icon" aria-hidden="true">' + v.icon + '</span><span class="card-label">' + v.label + '</span><span class="check-badge" aria-hidden="true">✓</span>';
+        card.addEventListener('click', function() { toggleVibe(card, v.id); });
+        card.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleVibe(card, v.id); } });
+        vibeGrid.appendChild(card);
+      });
+    }
+
+    function triggerVibeAnimations() {
+      var obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            vibeGrid.querySelectorAll('.passion-card').forEach(function(c, i) { setTimeout(function() { c.classList.add('animate'); }, i * 58); });
+            obs.disconnect();
+          }
+        });
+      }, { threshold: 0.08 });
+      obs.observe(vibeGrid);
+    }
+
+    function toggleVibe(card, id) {
+      if (selectedVibes.has(id)) { selectedVibes.delete(id); card.classList.remove('selected'); card.setAttribute('aria-checked', 'false'); }
+      else { selectedVibes.add(id); card.classList.add('selected'); card.setAttribute('aria-checked', 'true'); }
+      var n = selectedVibes.size;
+      btnResults.disabled = n < 2;
+      btnResults.setAttribute('aria-disabled', n < 2 ? 'true' : 'false');
+      if (n === 0) {
+        selectedCount.textContent = '';
+        selectedCount.className = 'need-more';
+      } else if (n === 1) {
+        selectedCount.textContent = 'Sélectionne au moins 2 vibes pour continuer';
+        selectedCount.className = 'need-more';
+      } else {
+        selectedCount.textContent = n + ' vibes sélectionnées';
+        selectedCount.className = '';
+      }
+    }
+
+    function computeResults() {
+      var sel = Array.from(selectedVibes);
+      return GAMES.map(function(g) {
+        var score    = g.vibes.filter(function(v) { return sel.indexOf(v) !== -1; }).length;
+        var coverage = g.vibes.length > 0 ? score / g.vibes.length : 0;
+        var composite = (score * 10) + (coverage * 3);
+        return Object.assign({}, g, { score: score, coverage: coverage, composite: composite });
+      }).filter(function(g) { return g.score > 0; }).sort(function(a, b) { return b.composite - a.composite; });
+    }
+
+    function scoreLabel(g) {
+      var selLen = selectedVibes.size;
+      if (g.score === selLen && g.score === g.vibes.length) return '✦ Vibe parfaite';
+      return '↑ ' + g.score + ' vibe' + (g.score > 1 ? 's' : '') + ' en commun';
+    }
+
+    function diffDot(difficulty) {
+      var cls = difficulty === 'Accessible' ? 'diff-accessible' : difficulty === 'Modéré' ? 'diff-modere' : 'diff-difficile';
+      return '<span class="diff-dot ' + cls + '"></span>';
+    }
+
+    function genreTags(genres) {
+      return genres.map(function(g) {
+        var cls = g === 'Aventure' ? 'tag-aventure' : g === 'Puzzle' ? 'tag-puzzle' : g === 'RPG' ? 'tag-rpg' : g === 'Action' ? 'tag-action' : g === 'Simulation' ? 'tag-simulation' : 'tag-social-g';
+        return '<span class="tag ' + cls + '">' + g + '</span>';
+      }).join('');
+    }
+
+    function platformTags(platforms) {
+      return platforms.map(function(p) { return '<span class="tag tag-platform">' + p + '</span>'; }).join('');
+    }
+
+    function showResults() {
+      var results = computeResults();
+      gameGrid.innerHTML = '';
+      spotlight.innerHTML = '';
+      spotlight.setAttribute('hidden', '');
+
+      if (results.length === 0) {
+        gameGrid.innerHTML = '<p style="color:var(--text-muted);font-size:var(--sm);grid-column:1/-1;text-align:center;padding:4rem 0;">Aucun jeu ne correspond exactement — essaie une autre combinaison de vibes.</p>';
+      } else {
+        var n = results.length;
+        resultsCount.textContent = n + ' jeu' + (n > 1 ? 's correspondent' : ' correspond') + ' à tes vibes.';
+
+        /* Spotlight: meilleur match si score >= 2 */
+        var top = results[0];
+        if (top.score >= 2) {
+          spotlight.innerHTML =
+            '<div id="spotlight-mood-bg" aria-hidden="true">' + top.mood + '</div>' +
+            '<span class="spotlight-icon" aria-hidden="true">' + top.emoji + '</span>' +
+            '<div class="spotlight-content">' +
+              '<span class="spotlight-badge">Meilleur match</span>' +
+              '<div class="spotlight-title">' + top.title + '</div>' +
+              '<p class="spotlight-why">' + top.why + '</p>' +
+              '<div class="spotlight-meta">' +
+                '<div class="game-meta">' +
+                  '<span class="game-mood">' + top.mood + '</span>' +
+                  '<span class="game-difficulty">' + diffDot(top.difficulty) + top.difficulty + '</span>' +
+                '</div>' +
+                '<button class="btn btn-primary" style="font-size:var(--xs);padding:0.52rem 1.1rem;" onclick="openModal(\'' + top.id + '\')">En savoir plus →</button>' +
+              '</div>' +
+            '</div>';
+          spotlight.removeAttribute('hidden');
+        }
+
+        /* Game grid */
+        results.forEach(function(game, i) {
+          var card = buildGameCard(game, i === 0 && top.score >= 2);
+          gameGrid.appendChild(card);
+          setTimeout(function() { card.classList.add('visible'); }, i * 75);
+        });
+      }
+
+      resultsSection.removeAttribute('hidden');
+      setTimeout(function() { resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+    }
+
+    function buildGameCard(game, isTopMatch) {
+      var card = document.createElement('div');
+      card.className = 'game-card' + (isTopMatch ? ' top-match' : '');
+      card.setAttribute('role', 'listitem');
+      card.innerHTML =
+        '<div class="game-header">' +
+          '<span class="game-icon" aria-hidden="true">' + game.emoji + '</span>' +
+          '<div><div class="game-name">' + game.title + '</div><div class="game-score">' + scoreLabel(game) + '</div></div>' +
+        '</div>' +
+        '<p class="game-tagline">' + game.tagline + '</p>' +
+        '<div class="tag-row">' + genreTags(game.genre) + '</div>' +
+        '<div class="game-meta">' +
+          '<span class="game-mood">' + game.mood + '</span>' +
+          '<span class="game-difficulty">' + diffDot(game.difficulty) + game.difficulty + '</span>' +
+        '</div>' +
+        '<button class="btn btn-ghost" style="align-self:flex-start;font-size:var(--xs);padding:0.52rem 1.1rem;letter-spacing:0.04em;">En savoir plus →</button>';
+      card.querySelector('button').addEventListener('click', function() { openModal(game.id); });
+      return card;
+    }
+
+    function openModal(id) {
+      var g = GAMES.find(function(x) { return x.id === id; });
+      if (!g) return;
+      modalBox.innerHTML =
+        '<button class="modal-close-btn" id="modal-close-btn" aria-label="Fermer">✕</button>' +
+        '<div class="modal-header">' +
+          '<span class="modal-icon-lg">' + g.emoji + '</span>' +
+          '<h2 class="modal-title" id="modal-title-id">' + g.title + '</h2>' +
+        '</div>' +
+        '<div class="tag-row" style="margin-bottom:1rem;">' + genreTags(g.genre) + '</div>' +
+        '<p class="modal-body-text">' + g.description + '</p>' +
+        '<div class="modal-section"><span class="modal-sec-label">Pourquoi ce jeu te correspond</span><div class="modal-why-block">' + g.why + '</div></div>' +
+        '<div class="modal-section"><span class="modal-sec-label">Disponible sur</span><div class="tag-row" style="margin-top:0.2rem;">' + platformTags(g.platform) + '</div></div>' +
+        '<div class="modal-section"><span class="modal-sec-label">En bref</span>' +
+          '<div class="modal-meta-row" style="margin-top:0.4rem;">' +
+            '<div class="modal-meta-item"><span class="modal-meta-label">Durée</span><span class="modal-meta-value">' + g.hours + '</span></div>' +
+            '<div class="modal-meta-item"><span class="modal-meta-label">Difficulté</span><span class="modal-meta-value modal-diff-value">' + diffDot(g.difficulty) + g.difficulty + '</span></div>' +
+            '<div class="modal-meta-item"><span class="modal-meta-label">Ambiance</span><span class="modal-meta-value">' + g.mood + '</span></div>' +
+          '</div>' +
+        '</div>';
+      modalOverlay.removeAttribute('hidden');
+      requestAnimationFrame(function() { modalOverlay.classList.add('open'); });
+      document.body.style.overflow = 'hidden';
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-close-btn').focus();
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('open');
+      setTimeout(function() { modalOverlay.setAttribute('hidden', ''); document.body.style.overflow = ''; }, 280);
+    }
+
+    function resetQuiz() {
+      selectedVibes.clear();
+      document.querySelectorAll('.passion-card.selected').forEach(function(c) { c.classList.remove('selected'); c.setAttribute('aria-checked', 'false'); });
+      btnResults.disabled = true; btnResults.setAttribute('aria-disabled', 'true');
+      selectedCount.textContent = ''; selectedCount.className = '';
+      resultsSection.setAttribute('hidden', '');
+      document.getElementById('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function initHeroCanvas() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var canvas = document.getElementById('hero-canvas');
+      var ctx = canvas.getContext('2d');
+      var w, h, orbs = [];
+      function resize() { w = canvas.width = canvas.offsetWidth; h = canvas.height = canvas.offsetHeight; }
+      window.addEventListener('resize', resize); resize();
+      var COLORS = ['#1ED89C','#7B6FE8','#3ECFCF','#F0A83E','#1ED89C','#7B6FE8','#9C94FF','#1ED89C'];
+      for (var i = 0; i < 8; i++) {
+        orbs.push({ x: ((i * 137 + 50) % 100) / 100 * w, y: ((i * 89 + 30) % 100) / 100 * h, r: 85 + (i * 41 % 140), color: COLORS[i % COLORS.length], vx: ((i % 5) - 2) * 0.22 + 0.08, vy: ((i % 3) - 1) * 0.18 + 0.06, opacity: 0.055 + (i * 0.009) });
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        orbs.forEach(function(o) {
+          var a = Math.round(o.opacity * 255).toString(16).padStart(2, '0');
+          var g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+          g.addColorStop(0, o.color + a); g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
+          o.x += o.vx; o.y += o.vy;
+          if (o.x < -o.r) o.x = w + o.r; if (o.x > w + o.r) o.x = -o.r;
+          if (o.y < -o.r) o.y = h + o.r; if (o.y > h + o.r) o.y = -o.r;
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
